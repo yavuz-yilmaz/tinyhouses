@@ -44,10 +44,10 @@
 
 ![Listings](https://i.imgur.com/8NOPtqq.png)
 
+![Comments](https://i.imgur.com/mdWI7uZ.png)
+
 ![Details](https://i.imgur.com/sn2jyI4.png)
 
 ![Details2](https://i.imgur.com/lwt8FYd.png)
 
 ![Details3](https://i.imgur.com/jfmCCzm.png)
-
-![Comments](https://i.imgur.com/mdWI7uZ.png)
