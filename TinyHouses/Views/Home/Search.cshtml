@@ -1,0 +1,54 @@
+@model IEnumerable<TinyHouses.Models.TinyHouse>
+
+@{
+    ViewData["Title"] = "Ev Ara";
+}
+
+<div class="container mt-4">
+    <h2>Ev Ara</h2>
+
+    <div class="row">
+        <div class="col-md-3">
+            <form method="get" action="@Url.Action("Search")" class="card p-3">
+                <div class="mb-3">
+                    <label for="location" class="form-label">Konum</label>
+                    <input type="text" class="form-control" id="location" name="location" value="@Context.Request.Query["location"]">
+                </div>
+                <div class="mb-3">
+                    <label for="minPrice" class="form-label">Minimum Fiyat</label>
+                    <input type="number" class="form-control" id="minPrice" name="minPrice" value="@Context.Request.Query["minPrice"]">
+                </div>
+                <div class="mb-3">
+                    <label for="maxPrice" class="form-label">Maksimum Fiyat</label>
+                    <input type="number" class="form-control" id="maxPrice" name="maxPrice" value="@Context.Request.Query["maxPrice"]">
+                </div>
+                <button type="submit" class="btn btn-primary">Ara</button>
+            </form>
+        </div>
+        <div class="col-md-9">
+            @if (!Model.Any())
+            {
+                <p>Arama kriterlerinize uygun ev bulunamadı.</p>
+            }
+            else
+            {
+                <div class="row">
+                    @foreach (var house in Model)
+                    {
+                        <div class="col-md-4 mb-4">
+                            <div class="card h-100">
+                                <img src="@house.ImageUrl" class="card-img-top" alt="@house.Name">
+                                <div class="card-body">
+                                    <h5 class="card-title">@house.Name</h5>
+                                    <p class="card-text">@house.Location</p>
+                                    <p class="card-text"><strong>Fiyat:</strong> @house.PricePerNight.ToString("C") / gece</p>
+                                    <a href="@Url.Action("House", new { id = house.TinyHouseID })" class="btn btn-primary">Detaylar</a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>

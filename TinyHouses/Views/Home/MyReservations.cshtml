@@ -1,0 +1,286 @@
+@model IEnumerable<TinyHouses.Models.Reservation>
+
+@{
+    ViewData["Title"] = "Rezervasyonlarım";
+    var groupedReservations = Model.GroupBy(r => r.TinyHouse?.TinyHouseID ?? 0);
+}
+
+<div class="myreservations-bg py-5">
+    <div class="container">
+        <h2 class="display-6 fw-bold text-center mb-5" style="color:#2c3e50; letter-spacing:1px;">Rezervasyonlarım</h2>
+
+        @if (TempData["Message"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                @TempData["Message"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                @TempData["ErrorMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        @if (!Model.Any())
+        {
+            <div class="alert alert-info text-center py-5 rounded-4 shadow-sm mt-4">
+                Henüz rezervasyonunuz bulunmamaktadır.
+            </div>
+        }
+        else
+        {
+            <div class="row g-4 justify-content-center">
+                @foreach (var houseGroup in groupedReservations)
+                {
+                    var firstReservation = houseGroup.First();
+                    var house = firstReservation.TinyHouse;
+                    if (house == null) continue;
+
+                    <div class="col-12">
+                        <div class="card house-card mb-4 shadow-sm border-0">
+                            <div class="card-body p-0">
+                                <div class="d-flex align-items-center p-4" style="cursor: pointer;" data-bs-toggle="collapse" data-bs-target="#house-@house.TinyHouseID" aria-expanded="false">
+                                    <div class="flex-shrink-0">
+                                        <img src="@house.ImageUrl" alt="@house.Name" class="rounded-3" style="width: 120px; height: 80px; object-fit: cover;">
+                                    </div>
+                                    <div class="flex-grow-1 ms-4">
+                                        <h5 class="card-title mb-2">
+                                            <i class="fas fa-home text-primary me-2"></i>
+                                            @house.Name
+                                        </h5>
+                                        <p class="card-text text-muted mb-0">
+                                            <i class="fas fa-map-marker-alt me-2"></i>@house.Location
+                                        </p>
+                                    </div>
+                                    <div class="ms-auto">
+                                        <i class="fas fa-chevron-down text-primary"></i>
+                                    </div>
+                                </div>
+                                
+                                <div class="collapse" id="house-@house.TinyHouseID">
+                                    <div class="card-body border-top pt-4">
+                                        <div class="row g-4">
+                                            @foreach (var reservation in houseGroup)
+                                            {
+                                                <div class="col-lg-4 col-md-6">
+                                                    <div class="card reservation-card h-100 shadow-sm border-0">
+                                                        <div class="card-body">
+                                                            <div class="mb-2">
+                                                                <span class="badge bg-light text-dark me-2">
+                                                                    <i class="fas fa-calendar-alt me-1"></i> @reservation.StartDate.ToString("dd/MM/yyyy")
+                                                                </span>
+                                                                <span class="badge bg-light text-dark">
+                                                                    <i class="fas fa-calendar-check me-1"></i> @reservation.EndDate.ToString("dd/MM/yyyy")
+                                                                </span>
+                                                            </div>
+                                                            <div class="mb-3">
+                                                                @switch (reservation.Status)
+                                                                {
+                                                                    case "Pending":
+                                                                        <span class="badge bg-warning text-dark">Bekliyor</span>
+                                                                        break;
+                                                                    case "PaidAwaitingApproval":
+                                                                        <span class="badge bg-info text-dark">Ödeme Yapıldı</span>
+                                                                        break;
+                                                                    case "Approved":
+                                                                        if (reservation.EndDate < DateTime.Now)
+                                                                        {
+                                                                            <span class="badge bg-success">Tamamlandı</span>
+                                                                        }
+                                                                        else
+                                                                        {
+                                                                            <span class="badge bg-success">Onaylandı</span>
+                                                                        }
+                                                                        break;
+                                                                    case "Cancelled":
+                                                                        <span class="badge bg-danger">İptal Edildi</span>
+                                                                        break;
+                                                                    case "Rejected":
+                                                                        <span class="badge bg-danger">Reddedildi</span>
+                                                                        break;
+                                                                    default:
+                                                                        <span class="badge bg-secondary">@reservation.Status</span>
+                                                                        break;
+                                                                }
+                                                            </div>
+                                                            <div class="d-flex justify-content-between align-items-center">
+                                                                @if (reservation.Status == "Pending")
+                                                                {
+                                                                    <div class="d-flex gap-2">
+                                                                        <form asp-action="CancelReservation" asp-route-id="@reservation.ReservationID" method="post" class="d-inline">
+                                                                            <button type="submit" class="btn btn-outline-danger" onclick="return confirm('Rezervasyonu iptal etmek istediğinizden emin misiniz?')">
+                                                                                <i class="fas fa-times me-1"></i>İptal Et
+                                                                            </button>
+                                                                        </form>
+                                                                        <a href="@Url.Action("Payment", "Home", new { reservationId = reservation.ReservationID })" class="btn btn-outline-success">
+                                                                            <i class="fas fa-credit-card me-1"></i>Ödeme Yap
+                                                                        </a>
+                                                                    </div>
+                                                                }
+                                                                @if (reservation.Status == "Approved" && reservation.EndDate < DateTime.Now)
+                                                                {
+                                                                    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#commentModal-@reservation.ReservationID">
+                                                                        <i class="fas fa-star me-1"></i>Yorum Ekle ve Puan Ver
+                                                                    </button>
+                                                                }
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Yorum Modalları -->
+@foreach (var houseGroup in groupedReservations)
+{
+    foreach (var reservation in houseGroup)
+    {
+        if (reservation.Status == "Approved" && reservation.EndDate < DateTime.Now)
+        {
+            <div class="modal fade" id="commentModal-@reservation.ReservationID" tabindex="-1" aria-labelledby="commentModalLabel-@reservation.ReservationID" aria-hidden="true">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="commentModalLabel-@reservation.ReservationID">Yorum Ekle ve Puan Ver</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            <form id="commentForm-@reservation.ReservationID">
+                                <input type="hidden" name="TinyHouseID" value="@reservation.TinyHouseID" />
+                                <input type="hidden" name="ReservationID" value="@reservation.ReservationID" />
+                                <div class="mb-3">
+                                    <label for="commentText-@reservation.ReservationID" class="form-label">Yorumunuz</label>
+                                    <textarea class="form-control" id="commentText-@reservation.ReservationID" name="CommentText" rows="4" required></textarea>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Puanınız</label>
+                                    <div id="starRatingComment-@reservation.ReservationID" class="star-rating mb-2">
+                                        @for (int i = 1; i <= 5; i++)
+                                        {
+                                            <span class="star" data-value="@i" style="font-size:2rem;cursor:pointer;">&#9734;</span>
+                                        }
+                                    </div>
+                                    <input type="hidden" id="starValueComment-@reservation.ReservationID" name="Star" value="0" required />
+                                </div>
+                                <button type="submit" class="btn btn-primary">Gönder</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+}
+
+@section Styles {
+    <style>
+        .myreservations-bg {
+            background: #f6fafd;
+            min-height: 100vh;
+        }
+        .house-card {
+            border-radius: 24px;
+            background: #fff;
+            transition: all 0.3s ease;
+        }
+        .house-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 32px rgba(52,152,219,0.13) !important;
+        }
+        .reservation-card {
+            border-radius: 16px;
+            background: #fff;
+            transition: all 0.3s ease;
+        }
+        .reservation-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 32px rgba(52,152,219,0.13) !important;
+        }
+        .reservation-card .card-title {
+            font-weight: 700;
+            color: #2c3e50;
+        }
+        .reservation-card .badge {
+            font-size: 1rem;
+            border-radius: 12px;
+            padding: 8px 16px;
+        }
+        .reservation-card .btn {
+            border-radius: 16px;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+        .star-rating .star {
+            color: #f1c40f;
+            transition: color 0.2s;
+        }
+        .star-rating .star:hover,
+        .star-rating .star.selected {
+            color: #ffb400;
+        }
+        @@media (max-width: 991px) {
+            .reservation-card { margin-bottom: 18px; }
+        }
+        @@media (max-width: 575px) {
+            .myreservations-bg { padding: 0 2px; }
+            .reservation-card { border-radius: 16px; }
+        }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        // Yorum gönderme
+        $(document).on('submit', 'form[id^="commentForm-"]', function (e) {
+            e.preventDefault();
+            var form = $(this);
+            var data = form.serialize();
+            $.ajax({
+                url: '/Home/AddComment',
+                type: 'POST',
+                data: data,
+                success: function (response) {
+                    if (response.success) {
+                        form.closest('.modal').modal('hide');
+                        alert('Yorumunuz kaydedildi!');
+                    } else {
+                        alert('Hata: ' + response.message);
+                    }
+                },
+                error: function () {
+                    alert('Bir hata oluştu.');
+                }
+            });
+        });
+        // Yorum modalı için yıldız seçimi
+        $(document).on('click', '.star-rating .star', function () {
+            var value = $(this).data('value');
+            var container = $(this).parent();
+            container.find('.star').each(function (i, el) {
+                if (i < value) {
+                    $(el).html('&#9733;');
+                } else {
+                    $(el).html('&#9734;');
+                }
+            });
+            // Yorum modalı için inputu güncelle
+            var ratingInput = container.parent().find('input[type="hidden"]');
+            ratingInput.val(value);
+        });
+    </script>
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

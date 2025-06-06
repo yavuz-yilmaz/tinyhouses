@@ -1,0 +1,166 @@
+@model IEnumerable<TinyHouses.Models.Payment>
+
+@{
+    ViewData["Title"] = "Ödeme Geçmişi";
+}
+
+<div class="container-fluid px-4 py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="h3 mb-0 text-gray-800">Ödeme Geçmişi</h2>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fas fa-check-circle me-2"></i>
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i>
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+            <form asp-action="SearchPayments" asp-controller="Admin" method="get" class="row g-3 align-items-center">
+                <div class="col-md-8">
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0">
+                            <i class="fas fa-search text-muted"></i>
+                        </span>
+                        <input type="text" name="searchTerm" class="form-control border-start-0" 
+                               placeholder="Kullanıcı adı, rezervasyon ID veya durum ara..." 
+                               value="@ViewBag.SearchTerm" />
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-search me-2"></i>Ara
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="border-0">Ödeme ID</th>
+                            <th class="border-0">Kullanıcı</th>
+                            <th class="border-0">Rezervasyon ID</th>
+                            <th class="border-0">Tutar</th>
+                            <th class="border-0">Ödeme Tarihi</th>
+                            <th class="border-0">Ödeme Yöntemi</th>
+                            <th class="border-0">Durum</th>
+                            <th class="border-0">Oluşturulma Tarihi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var payment in Model)
+                        {
+                            <tr>
+                                <td class="fw-medium">#@payment.PaymentID</td>
+                                <td>
+                                    <a href="@Url.Action("PaymentsByUser", "Admin", new { userId = payment.UserID })" 
+                                       class="text-decoration-none text-primary">
+                                        <i class="fas fa-user me-1"></i>
+                                        @(payment.UserName ?? "Bilinmiyor")
+                                    </a>
+                                </td>
+                                <td>#@payment.ReservationID</td>
+                                <td class="fw-medium">@payment.Amount.ToString("C")</td>
+                                <td>
+                                    @if (payment.PaymentDate.HasValue)
+                                    {
+                                        <span class="text-muted">
+                                            <i class="far fa-calendar-alt me-1"></i>
+                                            @payment.PaymentDate.Value.ToString("dd/MM/yyyy HH:mm")
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">Beklemede</span>
+                                    }
+                                </td>
+                                <td>
+                                    <span class="text-muted">
+                                        <i class="fas fa-credit-card me-1"></i>
+                                        @(payment.PaymentMethod ?? "Belirtilmemiş")
+                                    </span>
+                                </td>
+                                <td>
+                                    @{
+                                        var statusClass = payment.Status switch
+                                        {
+                                            "Completed" => "success",
+                                            "Pending" => "warning",
+                                            _ => "danger"
+                                        };
+                                        var statusIcon = payment.Status switch
+                                        {
+                                            "Completed" => "check-circle",
+                                            "Pending" => "clock",
+                                            _ => "times-circle"
+                                        };
+                                    }
+                                    <span class="badge bg-@statusClass bg-opacity-10 text-@statusClass">
+                                        <i class="fas fa-@statusIcon me-1"></i>
+                                        @payment.Status
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="text-muted">
+                                        <i class="far fa-clock me-1"></i>
+                                        @payment.CreatedAt.ToString("dd/MM/yyyy HH:mm")
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .table > :not(caption) > * > * {
+        padding: 1rem;
+    }
+    
+    .badge {
+        padding: 0.5em 0.75em;
+        font-weight: 500;
+    }
+    
+    .table tbody tr {
+        transition: all 0.2s ease;
+    }
+    
+    .table tbody tr:hover {
+        background-color: rgba(0,0,0,.02);
+    }
+    
+    .input-group-text {
+        border-right: none;
+    }
+    
+    .input-group .form-control {
+        border-left: none;
+    }
+    
+    .input-group .form-control:focus {
+        border-color: #dee2e6;
+        box-shadow: none;
+    }
+</style> 

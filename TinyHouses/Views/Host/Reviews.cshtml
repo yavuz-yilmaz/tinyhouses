@@ -1,0 +1,431 @@
+@model IEnumerable<Comment>
+@{
+    ViewData["Title"] = "İlan Yorumları";
+}
+
+<div class="reviews-bg py-5">
+    <div class="container">
+        <h1 class="display-5 fw-bold text-center mb-5" style="color:#2c3e50; letter-spacing:1px;">İlanlarıma Yapılan Yorumlar</h1>
+
+        @if (!Model.Any())
+        {
+            <div class="card shadow-sm border-0">
+                <div class="card-body text-center py-5">
+                    <div class="empty-state">
+                        <i class="fas fa-comments fa-3x mb-3 text-muted"></i>
+                        <h5 class="text-muted">Henüz ilanlarınız hakkında yorum bulunmamaktadır.</h5>
+                    </div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="row g-4">
+                @{
+                    var groupedComments = Model.GroupBy(c => c.TinyHouse.TinyHouseID);
+                }
+                @foreach (var houseGroup in groupedComments)
+                {
+                    var firstComment = houseGroup.First();
+                    var commentCount = houseGroup.Count();
+                    var averageRating = houseGroup.Average(c => c.Star);
+                    
+                    <div class="col-12">
+                        <div class="card review-card shadow-sm border-0">
+                            <div class="card-header" style="cursor: pointer;" onclick="toggleComments(@houseGroup.Key)">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div class="d-flex align-items-center">
+                                        <div class="house-avatar">
+                                            @if (!string.IsNullOrEmpty(firstComment.TinyHouse.ImageUrl))
+                                            {
+                                                <img src="@firstComment.TinyHouse.ImageUrl" alt="@firstComment.TinyHouse.Name" class="house-image">
+                                            }
+                                            else
+                                            {
+                                                <i class="fas fa-home"></i>
+                                            }
+                                        </div>
+                                        <div class="ms-3">
+                                            <h5 class="mb-0">@firstComment.TinyHouse.Name</h5>
+                                            <small class="text-muted">
+                                                <i class="fas fa-map-marker-alt me-1"></i>
+                                                @firstComment.TinyHouse.Location
+                                            </small>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex align-items-center">
+                                        <div class="rating me-3">
+                                            <span class="fw-bold text-dark me-2">@averageRating.ToString("F1")/5</span>
+                                            @for (int i = 1; i <= 5; i++)
+                                            {
+                                                if (i <= averageRating)
+                                                {
+                                                    <i class="fas fa-star text-warning"></i>
+                                                }
+                                                else if (i - 0.5 <= averageRating)
+                                                {
+                                                    <i class="fas fa-star-half-alt text-warning"></i>
+                                                }
+                                                else
+                                                {
+                                                    <i class="far fa-star text-warning"></i>
+                                                }
+                                            }
+                                        </div>
+                                        <div class="comment-count me-3">
+                                            <span class="badge bg-primary">
+                                                <i class="fas fa-comments me-1"></i>
+                                                @commentCount Yorum
+                                            </span>
+                                        </div>
+                                        <i class="fas fa-chevron-down toggle-icon" id="toggle-icon-@houseGroup.Key"></i>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-body comments-container d-none" id="comments-@houseGroup.Key">
+                                @foreach (var comment in houseGroup)
+                                {
+                                    <div class="comment-item mb-4">
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <div class="d-flex align-items-center">
+                                                <div class="user-avatar">
+                                                    <i class="fas fa-user"></i>
+                                                </div>
+                                                <div class="ms-3">
+                                                    <h6 class="mb-0">@comment.User.Username</h6>
+                                                    <small class="text-muted">
+                                                        <i class="fas fa-clock me-1"></i>
+                                                        @comment.CreatedAt.ToString("dd MMMM yyyy, HH:mm")
+                                                    </small>
+                                                </div>
+                                            </div>
+                                            <div class="rating">
+                                                @for (int i = 0; i < comment.Star; i++)
+                                                {
+                                                    <i class="fas fa-star text-warning"></i>
+                                                }
+                                                @for (int i = comment.Star; i < 5; i++)
+                                                {
+                                                    <i class="far fa-star text-warning"></i>
+                                                }
+                                            </div>
+                                        </div>
+                                        <div class="comment-content p-3 bg-light rounded">
+                                            <p class="mb-0">@comment.CommentText</p>
+                                        </div>
+
+                                        <div id="answers_@comment.CommentID" class="mt-3">
+                                            @{
+                                                bool hasAnswer = false;
+                                                CommentAnswer existingAnswer = null;
+                                            }
+
+                                            @if (ViewBag.CommentAnswers != null && ViewBag.CommentAnswers.ContainsKey(comment.CommentID))
+                                            {
+                                                hasAnswer = true;
+                                                existingAnswer = ViewBag.CommentAnswers[comment.CommentID];
+
+                                                <div class="owner-response py-3 mb-3" id="answer-container-@comment.CommentID">
+                                                    <div class="d-flex align-items-center mb-2">
+                                                        <i class="fas fa-reply text-primary me-2"></i>
+                                                        <strong>Yanıtınız</strong>
+                                                        <small class="text-muted ms-2">
+                                                            <i class="fas fa-clock me-1"></i>
+                                                            @existingAnswer.CreatedAt.ToString("dd MMMM yyyy, HH:mm")
+                                                        </small>
+                                                    </div>
+                                                    <div class="bg-light p-3 rounded border-start border-4 border-primary" id="answer-content-@comment.CommentID">
+                                                        <p class="mb-0">@existingAnswer.Answer</p>
+                                                    </div>
+                                                    <div class="text-end mt-3">
+                                                        <button class="btn btn-outline-primary btn-sm"
+                                                                onclick="showEditForm(@comment.CommentID, '@existingAnswer.Answer.Replace("'", "\\'").Replace("\r\n", "\\n").Replace("\n", "\\n")')">
+                                                            <i class="fas fa-edit me-1"></i> Yanıtı Düzenle
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            }
+                                        </div>
+
+                                        <div class="mt-3 @(hasAnswer ? "d-none" : "")" id="answer-form-@comment.CommentID">
+                                            <form class="answer-form" id="form_@comment.CommentID">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="CommentID" value="@comment.CommentID" />
+                                                <input type="hidden" name="AnswerID" value="@(existingAnswer?.CommentAnswerID ?? 0)" />
+                                                <div class="form-group">
+                                                    <label class="form-label fw-bold">
+                                                        @(hasAnswer ? "Yanıtınızı Düzenleyin:" : "Yoruma Yanıt Verin:")
+                                                    </label>
+                                                    <textarea class="form-control form-control-lg" name="Answer" rows="3" required>@(existingAnswer?.Answer ?? "")</textarea>
+                                                </div>
+                                                <div class="d-flex justify-content-between mt-3">
+                                                    @if (hasAnswer)
+                                                    {
+                                                        <button type="button" class="btn btn-outline-secondary"
+                                                                onclick="cancelEdit(@comment.CommentID)">
+                                                            <i class="fas fa-times me-1"></i> İptal
+                                                        </button>
+                                                        <button type="button" class="btn btn-primary"
+                                                                onclick="updateAnswer(@comment.CommentID, @existingAnswer.CommentAnswerID)">
+                                                            <i class="fas fa-save me-1"></i> Güncelle
+                                                        </button>
+                                                    }
+                                                    else
+                                                    {
+                                                        <button type="button" class="btn btn-primary"
+                                                                onclick="submitAnswer(@comment.CommentID)">
+                                                            <i class="fas fa-paper-plane me-1"></i> Yanıtla
+                                                        </button>
+                                                    }
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .reviews-bg {
+            background: #f6fafd;
+            min-height: 100vh;
+        }
+        .review-card {
+            border-radius: 24px;
+            background: #fff;
+            transition: all 0.3s ease;
+        }
+        .review-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 32px rgba(52,152,219,0.13) !important;
+        }
+        .card-header {
+            background: none;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            padding: 1.25rem 1.5rem;
+            transition: all 0.3s ease;
+        }
+        .card-header:hover {
+            background: rgba(52,152,219,0.05);
+        }
+        .house-avatar, .user-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            background: #e9ecef;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6c757d;
+            font-size: 1.25rem;
+            overflow: hidden;
+        }
+        .house-avatar {
+            background: #3498db;
+            color: #fff;
+        }
+        .house-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .rating {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        .badge {
+            padding: 0.5rem 1rem;
+            font-weight: 500;
+            border-radius: 8px;
+        }
+        .owner-response {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 1rem;
+        }
+        .empty-state {
+            padding: 2rem;
+            text-align: center;
+            color: #6c757d;
+        }
+        .empty-state i {
+            color: #dee2e6;
+        }
+        .form-control {
+            border-radius: 12px;
+            border: 1px solid #e9ecef;
+            padding: 0.75rem 1rem;
+        }
+        .form-control:focus {
+            border-color: #3498db;
+            box-shadow: 0 0 0 0.2rem rgba(52,152,219,0.25);
+        }
+        .btn {
+            border-radius: 12px;
+            padding: 0.5rem 1.25rem;
+            font-weight: 500;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            border: none;
+        }
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #2980b9 0%, #2471a3 100%);
+            transform: translateY(-1px);
+        }
+        .btn-outline-primary {
+            border-color: #3498db;
+            color: #3498db;
+        }
+        .btn-outline-primary:hover {
+            background: #3498db;
+            color: #fff;
+        }
+        .toggle-icon {
+            transition: transform 0.3s ease;
+        }
+        .toggle-icon.active {
+            transform: rotate(180deg);
+        }
+        .comment-item {
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            padding-bottom: 1rem;
+        }
+        .comment-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+        .comment-content {
+            background: #f8f9fa;
+            border-radius: 12px;
+            margin-top: 0.5rem;
+        }
+        @@media (max-width: 575px) {
+            .reviews-bg { padding: 1rem; }
+            .review-card { border-radius: 16px; }
+            .house-avatar, .user-avatar { width: 40px; height: 40px; font-size: 1rem; }
+            .card-header { padding: 1rem; }
+        }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        function toggleComments(houseId) {
+            const commentsContainer = document.getElementById(`comments-${houseId}`);
+            const toggleIcon = document.getElementById(`toggle-icon-${houseId}`);
+            
+            commentsContainer.classList.toggle('d-none');
+            toggleIcon.classList.toggle('active');
+        }
+
+        // Yanıt gönderme
+        function submitAnswer(commentId) {
+            const form = document.getElementById(`form_${commentId}`);
+            const answerText = form.querySelector('textarea[name="Answer"]').value;
+            const token = form.querySelector('input[name="__RequestVerificationToken"]').value;
+
+            if (!answerText.trim()) {
+                alert("Lütfen bir yanıt yazın.");
+                return;
+            }
+
+            fetch('/Host/AddCommentAnswer', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': token
+                },
+                body: JSON.stringify({
+                    CommentID: commentId,
+                    Answer: answerText
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert(data.message || 'Bir hata oluştu.');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Yanıt gönderilirken bir hata oluştu.');
+            });
+        }
+
+        // Yanıt düzenleme formunu göster
+        function showEditForm(commentId, currentAnswer) {
+            const answerContainer = document.getElementById(`answer-container-${commentId}`);
+            const answerForm = document.getElementById(`answer-form-${commentId}`);
+            const textarea = answerForm.querySelector('textarea[name="Answer"]');
+
+            answerContainer.classList.add('d-none');
+            answerForm.classList.remove('d-none');
+            textarea.value = currentAnswer;
+        }
+
+        // Düzenleme işlemini iptal et
+        function cancelEdit(commentId) {
+            const answerContainer = document.getElementById(`answer-container-${commentId}`);
+            const answerForm = document.getElementById(`answer-form-${commentId}`);
+
+            answerContainer.classList.remove('d-none');
+            answerForm.classList.add('d-none');
+        }
+
+        // Yanıt güncelleme
+        function updateAnswer(commentId, answerId) {
+            const form = document.getElementById(`form_${commentId}`);
+            const answerText = form.querySelector('textarea[name="Answer"]').value;
+            const token = form.querySelector('input[name="__RequestVerificationToken"]').value;
+
+            if (!answerText.trim()) {
+                alert("Lütfen bir yanıt yazın.");
+                return;
+            }
+
+            fetch('/Host/UpdateCommentAnswer', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': token
+                },
+                body: JSON.stringify({
+                    CommentAnswerID: answerId,
+                    Answer: answerText
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // Yanıt içeriğini güncelle
+                    const answerContent = document.getElementById(`answer-content-${commentId}`);
+                    answerContent.querySelector('p').textContent = answerText;
+
+                    // Form gizle, yanıt göster
+                    const answerContainer = document.getElementById(`answer-container-${commentId}`);
+                    const answerForm = document.getElementById(`answer-form-${commentId}`);
+
+                    answerContainer.classList.remove('d-none');
+                    answerForm.classList.add('d-none');
+                } else {
+                    alert(data.message || 'Bir hata oluştu.');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Yanıt güncellenirken bir hata oluştu.');
+            });
+        }
+    </script>
+}

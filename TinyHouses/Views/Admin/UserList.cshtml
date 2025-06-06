@@ -1,0 +1,141 @@
+@model IEnumerable<TinyHouses.Models.User>
+@{
+    ViewData["Title"] = "Kullanıcı Listesi";
+}
+
+<div class="admin-bg py-5">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1 class="display-6 fw-bold" style="color:#2c3e50; letter-spacing:1px;">Kullanıcı Listesi</h1>
+            <a asp-action="CreateUser" class="btn btn-primary">
+                <i class="fas fa-plus me-1"></i> Kullanıcı Ekle
+            </a>
+        </div>
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                @TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                @TempData["ErrorMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        <div class="row mb-4 justify-content-center">
+            <div class="col-md-8">
+                <form asp-action="SearchUsers" method="get" class="d-flex userlist-search-bar">
+                    <input type="text" name="searchTerm" class="form-control me-2" placeholder="Kullanıcı adı, email veya ad soyad ile ara..." value="@Context.Request.Query["searchTerm"]">
+                    <button type="submit" class="btn btn-primary"><i class="fas fa-search me-1"></i> Ara</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card userlist-card shadow-sm border-0">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ID</th>
+                                <th>Kullanıcı Adı</th>
+                                <th>Email</th>
+                                <th>Ad Soyad</th>
+                                <th>Rol</th>
+                                <th>Durum</th>
+                                <th>İşlemler</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var user in Model)
+                            {
+                                <tr>
+                                    <td>@user.UserID</td>
+                                    <td>@user.Username</td>
+                                    <td>@user.Email</td>
+                                    <td>@user.Fullname</td>
+                                    <td><span class="badge bg-secondary">@user.Role</span></td>
+                                    <td>
+                                        <span class="badge @(user.IsActive ? "bg-success" : "bg-danger")">
+                                            @(user.IsActive ? "Aktif" : "Pasif")
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <a asp-action="EditUser" asp-route-id="@user.UserID" class="btn btn-sm btn-warning me-1"><i class="fas fa-edit"></i> Düzenle</a>
+                                        <form asp-action="DeleteUser" asp-route-id="@user.UserID" method="post" style="display: inline;">
+                                            <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Bu kullanıcıyı silmek istediğinizden emin misiniz?')">
+                                                <i class="fas fa-trash-alt"></i> Sil
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .admin-bg {
+            background: #f6fafd;
+            min-height: 100vh;
+        }
+        .userlist-card {
+            border-radius: 24px;
+            background: #fff;
+            margin-top: 2rem;
+            margin-bottom: 2rem;
+        }
+        .userlist-card .card-body {
+            border-radius: 24px;
+        }
+        .userlist-search-bar .form-control {
+            border-radius: 16px;
+            font-size: 1.1rem;
+        }
+        .userlist-search-bar .btn {
+            border-radius: 16px;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        .table {
+            border-radius: 24px;
+            overflow: hidden;
+        }
+        .table thead th {
+            font-weight: 700;
+            color: #2c3e50;
+            background: #f8fafd;
+            border-top: none;
+        }
+        .table td, .table th {
+            vertical-align: middle;
+        }
+        .badge {
+            font-size: 1rem;
+            border-radius: 12px;
+            padding: 8px 16px;
+        }
+        .btn-sm {
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+        @@media (max-width: 991px) {
+            .userlist-card { margin-bottom: 18px; }
+        }
+        @@media (max-width: 575px) {
+            .userlist-card { border-radius: 16px; }
+        }
+    </style>
+} 

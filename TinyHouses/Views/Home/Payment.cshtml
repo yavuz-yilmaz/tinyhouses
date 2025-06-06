@@ -1,0 +1,260 @@
+@model TinyHouses.ViewModels.PaymentViewModel
+
+@{
+    ViewData["Title"] = "Ödeme";
+}
+
+<div class="container mt-4">
+    <h2>Ödeme</h2>
+    @if (TempData["Message"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["Message"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">@Model.House.Name</h5>
+                    <p class="card-text">@Model.House.Location</p>
+                    <p class="card-text"><strong>Fiyat:</strong> @Model.House.PricePerNight.ToString("C") / gece</p>
+
+                    <hr/>
+                    <h6>Rezervasyon Bilgileri</h6>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <p><strong>Giriş Tarihi:</strong> @Model.Reservation.StartDate.ToString("dd/MM/yyyy")</p>
+                            <p><strong>Çıkış Tarihi:</strong> @Model.Reservation.EndDate.ToString("dd/MM/yyyy")</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Ödenecek Tutar:</strong> @Model.TotalPrice.ToString("C")</p>
+                            <p><strong>Ödeme Durumu:</strong>
+                                @switch (Model.Payment.Status)
+                                {
+                                    case "Completed":
+                                        <span class="badge bg-success">Tamamlandı</span>
+                                        break;
+                                    case "Pending":
+                                        <span class="badge bg-warning">Bekliyor</span>
+                                        break;
+                                    case "Failed":
+                                        <span class="badge bg-danger">Başarısız</span>
+                                        break;
+                                    default:
+                                        <span class="badge bg-secondary">@Model.Payment.Status</span>
+                                        break;
+                                }
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            @if (Model.Payment == null || Model.Payment.Status == "Pending")
+            {
+                <form method="post"
+                      action="@Url.Action("ProcessPayment", "Home", new { houseId = Model.House.TinyHouseID, reservationId = Model.Reservation.ReservationID })"
+                      class="card">
+                    <div class="card-body">
+                        <h5 class="card-title mb-4">Ödeme Bilgileri</h5>
+
+                        <div class="mb-3">
+                            <label for="cardNumber" class="form-label">Kart Numarası</label>
+                            <input type="text" class="form-control" id="cardNumber" name="cardNumber" required>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="expiryDate" class="form-label">Son Kullanma Tarihi</label>
+                                <input type="text" class="form-control" id="expiryDate" name="expiryDate"
+                                       placeholder="MM/YY" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="cvv" class="form-label">CVV</label>
+                                <input type="text" class="form-control" id="cvv" name="cvv" required>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="cardHolderName" class="form-label">Kart Sahibinin Adı</label>
+                            <input type="text" class="form-control" id="cardHolderName" name="cardHolderName" required>
+                        </div>
+
+                        <input type="hidden" name="reservationId" value="@Model.Reservation.ReservationID"/>
+                        <button type="submit" class="btn btn-primary">Ödemeyi Tamamla
+                            (@Model.TotalPrice.ToString("C"))
+                        </button>
+                    </div>
+                </form>
+            }
+            else if (Model.Payment.Status == "Completed")
+            {
+                <div class="card">
+                    <div class="card-body">
+                        <div class="alert alert-success">
+                            <h5>Ödeme Tamamlandı</h5>
+                            <p>Bu rezervasyon için ödemeniz başarıyla tamamlanmıştır.</p>
+                        </div>
+                        <a href="@Url.Action("MyReservations", "Home")" class="btn btn-primary">Rezervasyonlarım</a>
+                    </div>
+                </div>
+            }
+            else if (Model.Payment.Status == "Failed")
+            {
+                <div class="card">
+                    <div class="card-body">
+                        <div class="alert alert-danger">
+                            <h5>Ödeme Başarısız</h5>
+                            <p>Ödeme işleminiz sırasında bir hata oluştu. Lütfen tekrar deneyiniz.</p>
+                        </div>
+                        <form method="post"
+                              action="@Url.Action("ProcessPayment", "Home", new { houseId = Model.House.TinyHouseID, reservationId = Model.Reservation.ReservationID })"
+                              class="mt-3">
+                            <input type="hidden" name="reservationId" value="@Model.Reservation.ReservationID"/>
+                            <button type="submit" class="btn btn-primary">Tekrar Dene</button>
+                        </form>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Kredi kartı formunu doğrulamak için JavaScript kodu
+        document.addEventListener('DOMContentLoaded', function () {
+            const paymentForm = document.querySelector('form[action*="ProcessPayment"]');
+            if (paymentForm) {
+                const cardNumberInput = document.getElementById('cardNumber');
+                const expiryDateInput = document.getElementById('expiryDate');
+                const cvvInput = document.getElementById('cvv');
+
+                // Sadece rakam girilmesini sağlama
+                function numbersOnly(input) {
+                    input.addEventListener('input', function () {
+                        this.value = this.value.replace(/[^\d]/g, '');
+                    });
+                }
+
+                // Kredi kartı numarası formatını düzenleme (her 4 rakamdan sonra boşluk)
+                if (cardNumberInput) {
+                    cardNumberInput.addEventListener('input', function () {
+                        let value = this.value.replace(/\s+/g, '').replace(/[^\d]/g, '');
+                        let formattedValue = '';
+
+                        for (let i = 0; i < value.length; i++) {
+                            if (i > 0 && i % 4 === 0) {
+                                formattedValue += ' ';
+                            }
+                            formattedValue += value[i];
+                        }
+
+                        this.value = formattedValue;
+                    });
+                }
+
+                // Son kullanma tarihi formatını düzenleme (MM/YY)
+                if (expiryDateInput) {
+                    expiryDateInput.addEventListener('input', function () {
+                        let value = this.value.replace(/[^\d]/g, '');
+
+                        if (value.length > 2) {
+                            this.value = value.substring(0, 2) + '/' + value.substring(2, 4);
+                        } else {
+                            this.value = value;
+                        }
+                    });
+                }
+
+                // CVV için sadece 3 rakam
+                if (cvvInput) {
+                    numbersOnly(cvvInput);
+                    cvvInput.addEventListener('input', function () {
+                        if (this.value.length > 3) {
+                            this.value = this.value.substring(0, 3);
+                        }
+                    });
+                }
+
+                // Form gönderilmeden önce doğrulama
+                paymentForm.addEventListener('submit', function (event) {
+                    let isValid = true;
+                    let errorMessages = [];
+
+                    // Kredi kartı numarası doğrulama (Luhn algoritması)
+                    if (cardNumberInput) {
+                        const cardNumber = cardNumberInput.value.replace(/\s+/g, '');
+                        if (cardNumber.length < 13 || cardNumber.length > 19) {
+                            isValid = false;
+                            errorMessages.push('Kredi kartı numarası 13-19 haneli olmalıdır.');
+                            cardNumberInput.classList.add('is-invalid');
+                        } else {
+                            cardNumberInput.classList.remove('is-invalid');
+                        }
+                    }
+
+                    // Son kullanma tarihi doğrulama
+                    if (expiryDateInput) {
+                        const expiryValue = expiryDateInput.value;
+                        const regex = /^(0[1-9]|1[0-2])\/([0-9]{2})$/;
+
+                        if (!regex.test(expiryValue)) {
+                            isValid = false;
+                            errorMessages.push('Son kullanma tarihi MM/YY formatında olmalıdır.');
+                            expiryDateInput.classList.add('is-invalid');
+                        } else {
+                            const parts = expiryValue.split('/');
+                            const month = parseInt(parts[0], 10);
+                            const year = parseInt('20' + parts[1], 10);
+                            const now = new Date();
+                            const currentYear = now.getFullYear();
+                            const currentMonth = now.getMonth() + 1;
+
+                            if (year < currentYear || (year === currentYear && month < currentMonth)) {
+                                isValid = false;
+                                errorMessages.push('Kartın son kullanma tarihi geçmiş.');
+                                expiryDateInput.classList.add('is-invalid');
+                            } else {
+                                expiryDateInput.classList.remove('is-invalid');
+                            }
+                        }
+                    }
+
+                    // CVV doğrulama
+                    if (cvvInput) {
+                        const cvv = cvvInput.value;
+                        if (cvv.length < 3 || cvv.length > 4) {
+                            isValid = false;
+                            errorMessages.push('CVV kodu 3 veya 4 haneli olmalıdır.');
+                            cvvInput.classList.add('is-invalid');
+                        } else {
+                            cvvInput.classList.remove('is-invalid');
+                        }
+                    }
+
+                    // Form geçerli değilse, göndermeyi engelle ve hata göster
+                    if (!isValid) {
+                        event.preventDefault();
+                        const errorContainer = document.createElement('div');
+                        errorContainer.className = 'alert alert-danger mt-3';
+                        errorContainer.innerHTML = '<ul class="mb-0">' +
+                            errorMessages.map(msg => `<li>${msg}</li>`).join('') +
+                            '</ul>';
+
+                        // Önceki hata mesajlarını temizle
+                        const oldAlerts = paymentForm.querySelectorAll('.alert-danger');
+                        oldAlerts.forEach(alert => alert.remove());
+
+                        // Yeni hata mesajını ekle
+                        paymentForm.querySelector('.card-body').appendChild(errorContainer);
+                    }
+                });
+            }
+            
+
+        });
+    </script>
+}

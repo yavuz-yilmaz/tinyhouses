@@ -1,0 +1,349 @@
+@using Newtonsoft.Json
+@using System.Net
+@model TinyHouses.ViewModels.UserStatsViewModel
+@{
+    ViewData["Title"] = "İstatistikler";
+}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+
+<style>
+    .bg-purple { background-color: #6f42c1; }
+    .bg-indigo { background-color: #6610f2; }
+    .text-purple { color: #6f42c1; }
+    .text-indigo { color: #6610f2; }
+    
+    .list-group-item {
+        border: none;
+        padding: 0.75rem 0;
+    }
+    
+    .list-group-item:not(:last-child) {
+        border-bottom: 1px solid rgba(0,0,0,.05);
+    }
+    
+    .badge {
+        font-weight: 500;
+        padding: 0.5em 0.75em;
+    }
+    
+    .card {
+        transition: transform 0.2s ease-in-out;
+    }
+    
+    .card:hover {
+        transform: translateY(-5px);
+    }
+
+    .stats-container {
+        background: #fff;
+        border-radius: 10px;
+        box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        margin-bottom: 2rem;
+        overflow: hidden;
+    }
+
+    .stats-header {
+        background: #f8f9fa;
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid rgba(0,0,0,0.05);
+    }
+
+    .stats-body {
+        padding: 1.5rem;
+    }
+
+    .chart-container {
+        height: 400px;
+        position: relative;
+    }
+</style>
+
+<style>
+    @@media print {
+        .btn, .form-select, .card:hover {
+            transform: none !important;
+        }
+    }
+</style>
+
+<div class="container-fluid px-4 py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="h3 mb-0 text-gray-800">İstatistikler</h2>
+        <button class="btn btn-outline-primary" onclick="window.print()">
+            <i class="fas fa-print me-2"></i>İstatistikleri Yazdır
+        </button>
+    </div>
+
+    <!-- User Statistics Section -->
+    <div class="stats-container">
+        <div class="stats-header">
+            <h5 class="mb-0">
+                <i class="fas fa-users me-2 text-primary"></i>Kullanıcı İstatistikleri
+            </h5>
+        </div>
+        <div class="stats-body">
+            <div class="row g-4">
+                <div class="col-xl-8">
+                    <div class="chart-container">
+                        <canvas id="userStatsChart"></canvas>
+                    </div>
+                </div>
+                <div class="col-xl-4">
+                    <div class="list-group list-group-flush">
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <span><i class="fas fa-users me-2 text-muted"></i>Toplam Kullanıcı</span>
+                            <span class="badge bg-primary rounded-pill">@Model.TotalUsers</span>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <span><i class="fas fa-user-check me-2 text-success"></i>Aktif Kullanıcı</span>
+                            <span class="badge bg-success rounded-pill">@Model.ActiveUsers</span>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <span><i class="fas fa-user-times me-2 text-danger"></i>Aktif Olmayan</span>
+                            <span class="badge bg-danger rounded-pill">@Model.InactiveUsers</span>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <span><i class="fas fa-calendar-alt me-2 text-info"></i>Son 1 Ayda Üye</span>
+                            <span class="badge bg-info rounded-pill">@Model.UsersLastMonth</span>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <span><i class="fas fa-home me-2 text-warning"></i>Aktif Ev Sahibi (İlan)</span>
+                            <span class="badge bg-warning rounded-pill">@ViewBag.ActiveHostByHouse</span>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <span><i class="fas fa-key me-2 text-purple"></i>Aktif Ev Sahibi (Rezervasyon)</span>
+                            <span class="badge bg-purple rounded-pill">@ViewBag.ActiveHostByReservation</span>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <span><i class="fas fa-user-tag me-2 text-indigo"></i>Aktif Kiracı</span>
+                            <span class="badge bg-indigo rounded-pill">@ViewBag.ActiveTenants</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- House Statistics Section -->
+    <div class="stats-container">
+        <div class="stats-header">
+            <h5 class="mb-0">
+                <i class="fas fa-home me-2 text-primary"></i>Ev İstatistikleri
+            </h5>
+        </div>
+        <div class="stats-body">
+            <div class="row g-4">
+                <div class="col-xl-8">
+                    <div class="chart-container">
+                        <canvas id="houseStatsChart"></canvas>
+                    </div>
+                </div>
+                <div class="col-xl-4">
+                    <div class="list-group list-group-flush">
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <span><i class="fas fa-home me-2 text-primary"></i>Toplam Ev</span>
+                            <span class="badge bg-primary rounded-pill">@ViewBag.TotalHouses</span>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <span><i class="fas fa-check-circle me-2 text-success"></i>Rezervasyonlu Ev</span>
+                            <span class="badge bg-success rounded-pill">@ViewBag.HousesWithReservation</span>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <span><i class="fas fa-times-circle me-2 text-danger"></i>Rezervasyonsuz Ev</span>
+                            <span class="badge bg-danger rounded-pill">@ViewBag.HousesWithoutReservation</span>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <span><i class="fas fa-map-marker-alt me-2 text-warning"></i>En Çok Ev Olan İl</span>
+                            <span class="badge bg-warning rounded-pill">@ViewBag.TopLocation (@ViewBag.TopLocationHouseCount)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Location Statistics Section -->
+    <div class="stats-container">
+        <div class="stats-header">
+            <h5 class="mb-0">
+                <i class="fas fa-map-marked-alt me-2 text-primary"></i>Lokasyon İstatistikleri
+            </h5>
+        </div>
+        <div class="stats-body">
+            <div class="row g-4">
+                <div class="col-xl-8">
+                    <div class="chart-container">
+                        <canvas id="locationReservationChart"></canvas>
+                    </div>
+                </div>
+                <div class="col-xl-4">
+                    <div class="list-group list-group-flush mb-4">
+                        @foreach (var item in (List<(string, int)>)ViewBag.Top5Locations)
+                        {
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                <span><i class="fas fa-map-marker-alt me-2 text-primary"></i>@WebUtility.HtmlDecode(item.Item1)</span>
+                                <span class="badge bg-primary rounded-pill">@item.Item2 rezervasyon</span>
+                            </div>
+                        }
+                    </div>
+                    <div class="card bg-light">
+                        <div class="card-body">
+                            <h6 class="card-subtitle mb-2 text-muted">İl Bazlı Rezervasyon Sorgula</h6>
+                            <form id="locationSearchForm" class="d-flex align-items-center">
+                                <select id="locationSelect" class="form-select me-2">
+                                    @foreach (var loc in (List<string>)ViewBag.TurkishCities)
+                                    {
+                                        <option value="@loc">@loc</option>
+                                    }
+                                </select>
+                                <button type="button" class="btn btn-primary" onclick="showLocationReservationCount()">
+                                    <i class="fas fa-search me-2"></i>Ara
+                                </button>
+                            </form>
+                            <div id="locationResult" class="mt-3 text-center"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Review Statistics -->
+    <div class="row g-4">
+        <div class="col-xl-6">
+            <div class="card shadow-sm border-0">
+                <div class="card-body text-center p-4">
+                    <div class="d-flex align-items-center justify-content-center mb-3">
+                        <i class="fas fa-comments fa-2x text-primary me-3"></i>
+                        <h5 class="card-title mb-0">Toplam Yorum Sayısı</h5>
+                    </div>
+                    <h2 class="display-4 fw-bold text-primary">@ViewBag.TotalReviews</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-6">
+            <div class="card shadow-sm border-0">
+                <div class="card-body text-center p-4">
+                    <div class="d-flex align-items-center justify-content-center mb-3">
+                        <i class="fas fa-star fa-2x text-warning me-3"></i>
+                        <h5 class="card-title mb-0">Ortalama Yıldız</h5>
+                    </div>
+                    <div class="d-flex align-items-center justify-content-center">
+                        <h2 class="display-4 fw-bold text-warning me-2">@ViewBag.AvgStars</h2>
+                        <i class="fas fa-star fa-2x text-warning"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    Chart.register(ChartDataLabels);
+    
+    const chartOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: { 
+                position: 'bottom',
+                labels: {
+                    font: {
+                        family: "'Segoe UI', 'Helvetica Neue', Arial, sans-serif"
+                    },
+                    padding: 20
+                }
+            },
+            datalabels: {
+                color: '#fff',
+                font: { 
+                    weight: 'bold',
+                    family: "'Segoe UI', 'Helvetica Neue', Arial, sans-serif"
+                },
+                formatter: (value) => value
+            }
+        }
+    };
+
+    // User Stats Chart
+    var ctx = document.getElementById('userStatsChart').getContext('2d');
+    var userStatsChart = new Chart(ctx, {
+        type: 'pie',
+        data: {
+            labels: ['Toplam', 'Aktif', 'Aktif Olmayan', 'Son 1 Ay', 'Ev Sahibi (İlan)', 'Ev Sahibi (Rezervasyon)', 'Aktif Kiracı'],
+            datasets: [{
+                data: [
+                    @Model.TotalUsers,
+                    @Model.ActiveUsers,
+                    @Model.InactiveUsers,
+                    @Model.UsersLastMonth,
+                    @ViewBag.ActiveHostByHouse,
+                    @ViewBag.ActiveHostByReservation,
+                    @ViewBag.ActiveTenants
+                ],
+                backgroundColor: [
+                    '#007bff', '#28a745', '#dc3545', '#17a2b8', '#6f42c1', '#20c997', '#6610f2'
+                ],
+                borderWidth: 2,
+                borderColor: '#fff'
+            }]
+        },
+        options: chartOptions
+    });
+
+    // House Stats Chart
+    var ctx2 = document.getElementById('houseStatsChart').getContext('2d');
+    var houseStatsChart = new Chart(ctx2, {
+        type: 'pie',
+        data: {
+            labels: ['Toplam Ev', 'Rezervasyonlu', 'Rezervasyonsuz', 'En Çok Ev Olan İl'],
+            datasets: [{
+                data: [
+                    @ViewBag.TotalHouses,
+                    @ViewBag.HousesWithReservation,
+                    @ViewBag.HousesWithoutReservation,
+                    @ViewBag.TopLocationHouseCount
+                ],
+                backgroundColor: [
+                    '#007bff', '#28a745', '#dc3545', '#ffc107'
+                ],
+                borderWidth: 2,
+                borderColor: '#fff'
+            }]
+        },
+        options: chartOptions
+    });
+
+    // Location Reservation Chart
+    var ctx3 = document.getElementById('locationReservationChart').getContext('2d');
+    var locationReservationChart = new Chart(ctx3, {
+        type: 'pie',
+        data: {
+            labels: @Html.Raw(Json.Serialize(((List<(string, int)>)ViewBag.ReservationCountByLocation).Select(x => x.Item1).ToList())),
+            datasets: [{
+                data: @Html.Raw(Json.Serialize(((List<(string, int)>)ViewBag.ReservationCountByLocation).Select(x => x.Item2).ToList())),
+                backgroundColor: [
+                    '#007bff', '#28a745', '#dc3545', '#ffc107', '#17a2b8', '#6f42c1', '#20c997', '#6610f2'
+                ],
+                borderWidth: 2,
+                borderColor: '#fff'
+            }]
+        },
+        options: chartOptions
+    });
+
+    var allLocationCounts = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(ViewBag.AllLocationCounts));
+    
+    function showLocationReservationCount() {
+        var loc = document.getElementById('locationSelect').value;
+        var count = allLocationCounts[loc] || 0;
+        document.getElementById('locationResult').innerHTML = `
+            <div class="alert alert-primary mb-0">
+                <i class="fas fa-map-marker-alt me-2"></i>
+                <strong>${loc}</strong> için rezervasyon sayısı: <strong>${count}</strong>
+            </div>
+        `;
+    }
+</script> 

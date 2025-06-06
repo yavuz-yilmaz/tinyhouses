@@ -1,0 +1,89 @@
+@{
+    ViewData["Title"] = "Yönetim Paneli";
+}
+
+<div class="admin-bg py-5">
+    <div class="container">
+        <h1 class="display-5 fw-bold text-center mb-5" style="color:#2c3e50; letter-spacing:1px;">Yönetim Paneli</h1>
+        <div class="row g-4 justify-content-center">
+            <div class="col-md-3 col-sm-6">
+                <div class="card admin-card h-100 shadow-sm border-0">
+                    <div class="card-body text-center">
+                        <h5 class="card-title mb-3"><i class="fas fa-users fa-lg text-primary me-2"></i>Kullanıcılar</h5>
+                        <p class="card-text mb-4">Toplam Kullanıcı: <b>@ViewBag.TotalUsers</b></p>
+                        <a href="/Admin/UserList" class="btn btn-outline-primary w-100">Kullanıcıları Görüntüle</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="card admin-card h-100 shadow-sm border-0">
+                    <div class="card-body text-center">
+                        <h5 class="card-title mb-3"><i class="fas fa-calendar-check fa-lg text-success me-2"></i>Rezervasyonlar</h5>
+                        <p class="card-text mb-4">Toplam Rezervasyon: <b>@ViewBag.TotalReservations</b></p>
+                        <a href="/Admin/ReservationList" class="btn btn-outline-success w-100">Rezervasyonları Görüntüle</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="card admin-card h-100 shadow-sm border-0">
+                    <div class="card-body text-center">
+                        <h5 class="card-title mb-3"><i class="fas fa-home fa-lg text-info me-2"></i>Evler</h5>
+                        <p class="card-text mb-4">Toplam Ev: <b>@ViewBag.TotalHouses</b></p>
+                        <a href="/Admin/HouseList" class="btn btn-outline-info w-100">Evleri Görüntüle</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="card admin-card h-100 shadow-sm border-0">
+                    <div class="card-body text-center">
+                        <h5 class="card-title mb-3"><i class="fas fa-credit-card fa-lg text-warning me-2"></i>Ödeme Geçmişi</h5>
+                        <p class="card-text mb-4">Toplam Ödeme: <b>@ViewBag.TotalPayments</b></p>
+                        <a href="/Admin/Payments" class="btn btn-outline-warning w-100">Ödeme Geçmişini Görüntüle</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="card admin-card h-100 shadow-sm border-0">
+                    <div class="card-body text-center">
+                        <h5 class="card-title mb-3"><i class="fas fa-chart-bar fa-lg text-secondary me-2"></i>İstatistikler</h5>
+                        <p class="card-text mb-4">Sistem İstatistikleri</p>
+                        <a href="/Admin/Statistics" class="btn btn-outline-secondary w-100">İstatistikleri Görüntüle</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .admin-bg {
+            background: #f6fafd;
+            min-height: 100vh;
+        }
+        .admin-card {
+            border-radius: 24px;
+            background: #fff;
+            transition: box-shadow 0.3s, transform 0.3s;
+        }
+        .admin-card:hover {
+            box-shadow: 0 8px 32px rgba(52,152,219,0.13);
+            transform: translateY(-4px) scale(1.03);
+        }
+        .admin-card .card-title {
+            font-weight: 700;
+            color: #2c3e50;
+        }
+        .admin-card .btn {
+            border-radius: 16px;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+        @@media (max-width: 991px) {
+            .admin-card { margin-bottom: 18px; }
+        }
+        @@media (max-width: 575px) {
+            .admin-card { border-radius: 16px; }
+        }
+    </style>
+} 

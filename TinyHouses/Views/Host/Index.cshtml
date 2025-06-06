@@ -1,0 +1,144 @@
+@{
+    ViewData["Title"] = "Ev Sahibi Paneli";
+}
+
+@{
+    var stats = ViewBag.ReservationStats as TinyHouses.Models.ReservationStatistics;
+}
+
+<div class="host-dashboard-bg py-5">
+    <div class="container">
+        <h1 class="display-5 fw-bold text-center mb-5" style="color:#2c3e50; letter-spacing:1px;">Ev Sahibi Paneli</h1>
+        <div class="row g-4 justify-content-center">
+            <div class="col-md-3 col-sm-6">
+                <div class="card host-card h-100 shadow-sm border-0">
+                    <div class="card-body text-center">
+                        <h5 class="card-title mb-3"><i class="fas fa-list fa-lg text-primary me-2"></i>İlanlarım</h5>
+                        <p class="card-text mb-4">Toplam İlan: <b>@ViewBag.TotalListings</b></p>
+                        <a href="/Host/MyListings" class="btn btn-outline-primary w-100">İlanlarımı Görüntüle</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="card host-card h-100 shadow-sm border-0">
+                    <div class="card-body text-center">
+                        <h5 class="card-title mb-3"><i class="fas fa-calendar-check fa-lg text-success me-2"></i>Rezervasyon Talepleri</h5>
+                        <p class="card-text mb-4">Toplam Rezervasyon: <b>@ViewBag.TotalReservationRequests</b></p>
+                        <a href="/Host/Reservations" class="btn btn-outline-success w-100">Rezervasyonları Görüntüle</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="card host-card h-100 shadow-sm border-0">
+                    <div class="card-body text-center">
+                        <h5 class="card-title mb-3"><i class="fas fa-coins fa-lg text-warning me-2"></i>Gelir Detayları</h5>
+                        <p class="card-text mb-4">Bu Ay Gelir: <b>@ViewBag.MonthlyPayments</b> TL</p>
+                        <a href="/Host/Payments" class="btn btn-outline-warning w-100">Gelir Detaylarını Görüntüle</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="card host-card h-100 shadow-sm border-0">
+                    <div class="card-body text-center">
+                        <h5 class="card-title mb-3"><i class="fas fa-comments fa-lg text-info me-2"></i>Yorumlar</h5>
+                        <p class="card-text mb-4">Toplam Yorum: <b>@ViewBag.TotalReviews</b></p>
+                        <a href="/Host/Reviews" class="btn btn-outline-info w-100">Yorumları Görüntüle</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row g-4 justify-content-center mt-2">
+            <div class="col-md-3 col-sm-6">
+                <div class="card host-card h-100 shadow-sm border-0">
+                    <div class="card-body text-center">
+                        <h5 class="card-title mb-3"><i class="fas fa-plus-circle fa-lg text-success me-2"></i>Yeni İlan Ekle</h5>
+                        <p class="card-text mb-4">Yeni bir ilan oluşturun</p>
+                        <a href="/Host/AddListing" class="btn btn-success w-100">İlan Ekle</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .host-dashboard-bg {
+            background: #f6fafd;
+            min-height: 100vh;
+        }
+        .host-card {
+            border-radius: 24px;
+            background: #fff;
+            transition: box-shadow 0.3s, transform 0.3s;
+        }
+        .host-card:hover {
+            box-shadow: 0 8px 32px rgba(52,152,219,0.13);
+            transform: translateY(-4px) scale(1.03);
+        }
+        .host-card .card-title {
+            font-weight: 700;
+            color: #2c3e50;
+        }
+        .host-card .btn {
+            border-radius: 16px;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+        @@media (max-width: 991px) {
+            .host-card { margin-bottom: 18px; }
+        }
+        @@media (max-width: 575px) {
+            .host-dashboard-bg { padding: 0 2px; }
+            .host-card { border-radius: 16px; }
+        }
+        .stat-box { min-height: 90px; }
+    </style>
+}
+
+@section Scripts {
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    var stats = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(stats));
+    if (stats) {
+        // Durum Dağılımı
+        var ctx1 = document.getElementById('reservationStatusChart').getContext('2d');
+        new Chart(ctx1, {
+            type: 'doughnut',
+            data: {
+                labels: ['Bekleyen', 'Onaylanan', 'İptal', 'Reddedilen'],
+                datasets: [{
+                    data: [stats.PendingReservations, stats.ApprovedReservations, stats.CancelledReservations, stats.RejectedReservations],
+                    backgroundColor: ['#ffc107', '#28a745', '#dc3545', '#6c757d']
+                }]
+            },
+            options: {
+                plugins: {
+                    legend: { position: 'bottom' }
+                }
+            }
+        });
+        // Gelir
+        var ctx2 = document.getElementById('reservationRevenueChart').getContext('2d');
+        new Chart(ctx2, {
+            type: 'bar',
+            data: {
+                labels: ['Toplam Gelir'],
+                datasets: [{
+                    label: '₺',
+                    data: [stats.TotalRevenue],
+                    backgroundColor: ['#007bff']
+                }]
+            },
+            options: {
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+    }
+</script>
+}

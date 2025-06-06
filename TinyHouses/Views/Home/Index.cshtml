@@ -1,0 +1,890 @@
+﻿@model IEnumerable<TinyHouses.Models.TinyHouse>
+
+@{
+    ViewData["Title"] = "Ana Sayfa";
+}
+
+@if (!(ViewBag.SelectedCity != null || ViewBag.SelectedMinPrice != null || ViewBag.SelectedMaxPrice != null || ViewBag.SelectedMinRating != null || ViewBag.SelectedMaxGuests != null))
+{
+    <div class="page-background">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-md-8 text-center py-4">
+                    <div class="hero-content">
+                        <h1 class="display-5 mb-3 text-white">Tiny House Deneyimine Hoş Geldiniz</h1>
+                        <p class="lead mb-4 text-white">
+                            Doğayla iç içe, minimalist ve konforlu bir yaşam deneyimi için sizleri bekliyoruz.
+                        </p>
+                        <a href="#popular-houses" class="btn btn-light btn-lg px-4 smooth-scroll mb-4">
+                            <i class="fas fa-search me-2"></i>Evleri Keşfet
+                        </a>
+                        
+                        <!-- Neden Tiny House? Kartları -->
+                        <div class="why-tiny-house-cards">
+                            <h3 class="text-white mb-3">Neden Tiny House?</h3>
+                            <div class="row g-3">
+                                <div class="col-md-3 col-6">
+                                    <div class="feature-card">
+                                        <div class="icon-wrapper">
+                                            <i class="fas fa-leaf"></i>
+                                        </div>
+                                        <h4>Doğa ile İç İçe</h4>
+                                        <p>Şehrin gürültüsünden uzak, doğanın kalbinde yaşamın keyfini çıkarın.</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 col-6">
+                                    <div class="feature-card">
+                                        <div class="icon-wrapper">
+                                            <i class="fas fa-home"></i>
+                                        </div>
+                                        <h4>Minimalist Yaşam</h4>
+                                        <p>Sade ve düzenli bir yaşam tarzı ile hayatınızı sadeleştirin.</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 col-6">
+                                    <div class="feature-card">
+                                        <div class="icon-wrapper">
+                                            <i class="fas fa-wallet"></i>
+                                        </div>
+                                        <h4>Ekonomik</h4>
+                                        <p>Düşük maliyetli yaşam ile bütçenizi rahatlatın.</p>
+                                    </div>
+                                </div>
+                                <div class="col-md-3 col-6">
+                                    <div class="feature-card">
+                                        <div class="icon-wrapper">
+                                            <i class="fas fa-heart"></i>
+                                        </div>
+                                        <h4>Özgürlük</h4>
+                                        <p>İstediğiniz yerde, istediğiniz zaman yaşama özgürlüğü.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Filtreleme ve Arama Barı -->
+<div class="search-filter-section">
+    <div class="container">
+        <div class="search-filter-card">
+            <form action="@Url.Action("Search", "Home")" method="get" class="search-filter-form">
+                <div class="row g-4 align-items-end">
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label class="form-label"><i class="fas fa-city"></i>Şehir</label>
+                            <select name="city" class="form-select" id="citySelect">
+                                <option value="">Tüm Şehirler</option>
+                                @foreach (var city in ViewBag.Cities)
+                                {
+                                    <option value="@city" selected="@(ViewBag.SelectedCity == city)" >@city</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label class="form-label"><i class="fas fa-star"></i>Minimum Puan</label>
+                            <div class="rating-stars-filter d-flex justify-content-center align-items-center gap-1 mb-2">
+                                @for (int i = 1; i <= 5; i++)
+                                {
+                                    <span class="star-filter" data-value="@i">
+                                        <i class="fas fa-star"></i>
+                                    </span>
+                                }
+                            </div>
+                            <input type="hidden" name="minRating" id="minRatingInput" value="@(ViewBag.SelectedMinRating ?? 0)" />
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label class="form-label"><i class="fas fa-tags"></i>Fiyat Aralığı</label>
+                            <div class="d-flex align-items-center gap-2">
+                                <input type="number" class="form-control" name="minPrice" min="0" max="10000" step="100" placeholder="Min ₺" value="@(ViewBag.SelectedMinPrice ?? 0)" style="max-width: 110px;">
+                                <span class="mx-1">-</span>
+                                <input type="number" class="form-control" name="maxPrice" min="0" max="10000" step="100" placeholder="Max ₺" value="@(ViewBag.SelectedMaxPrice ?? 10000)" style="max-width: 110px;">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label class="form-label"><i class="fas fa-users"></i>Kişi Sayısı</label>
+                            <select name="maxGuests" class="form-select">
+                                <option value="">Tümü</option>
+                                @for (int i = 1; i <= 10; i++)
+                                {
+                                    <option value="@i" selected="@(ViewBag.SelectedMaxGuests == i)">@i Kişi</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-1 d-flex justify-content-end">
+                        <button type="submit" class="btn btn-primary btn-lg px-4">
+                            <i class="fas fa-search"></i>Filtrele
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Arama Sonuçları veya Popüler Tiny House'lar Bölümü -->
+@if (ViewBag.SelectedCity != null || ViewBag.SelectedMinPrice != null || ViewBag.SelectedMaxPrice != null || ViewBag.SelectedMinRating != null || ViewBag.SelectedMaxGuests != null)
+{
+    <div class="popular-houses-section">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-md-10">
+                    <h2 class="text-center mb-4">Arama Sonuçları</h2>
+                    @if (!Model.Any())
+                    {
+                        <div class="alert alert-info text-center py-5">
+                            <h4>Sonuç bulunamadı</h4>
+                            <p>Seçtiğiniz filtrelere uygun tiny house bulunamadı. Lütfen filtreleri değiştirin.</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="row">
+                            @foreach (var house in Model)
+                            {
+                                <div class="col-md-4 mb-4">
+                                    <div class="card h-100 shadow-sm border-0">
+                                        <div class="position-relative">
+                                            <img src="@house.ImageUrl" class="card-img-top" alt="@house.Name" style="height: 250px; object-fit: cover;">
+                                            @if (house.IsPopular)
+                                            {
+                                                <div class="position-absolute top-0 end-0 m-3">
+                                                    <span class="badge bg-primary px-3 py-2">
+                                                        <i class="fas fa-star me-1"></i>Popüler
+                                                    </span>
+                                                </div>
+                                            }
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                                <h5 class="card-title mb-0">@house.Name</h5>
+                                                <div class="d-flex align-items-center">
+                                                    <i class="fas fa-star text-warning me-1"></i>
+                                                    <span>@house.Rating.ToString("0.0")</span>
+                                                </div>
+                                            </div>
+                                            <p class="card-text text-muted mb-3">
+                                                <i class="fas fa-map-marker-alt me-2"></i>@house.Location
+                                            </p>
+                                            <div class="row g-3 mb-3">
+                                                <div class="col-6">
+                                                    <div class="d-flex align-items-center">
+                                                        <i class="fas fa-users text-primary me-2"></i>
+                                                        <small>@house.MaxGuests kişi</small>
+                                                    </div>
+                                                </div>
+                                                <div class="col-6">
+                                                    <div class="d-flex align-items-center">
+                                                        <i class="fas fa-bed text-primary me-2"></i>
+                                                        <small>@house.BedCount yatak</small>
+                                                    </div>
+                                                </div>
+                                                <div class="col-6">
+                                                    <div class="d-flex align-items-center">
+                                                        <i class="fas fa-bath text-primary me-2"></i>
+                                                        <small>@house.BathroomCount banyo</small>
+                                                    </div>
+                                                </div>
+                                                <div class="col-6">
+                                                    <div class="d-flex align-items-center">
+                                                        <i class="fas fa-ruler-combined text-primary me-2"></i>
+                                                        <small>@house.SizeSqm m²</small>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="d-flex flex-wrap gap-2 mb-3">
+                                                @if (house.HasKitchen)
+                                                {
+                                                    <span class="badge bg-light text-dark">
+                                                        <i class="fas fa-utensils me-1"></i>Mutfak
+                                                    </span>
+                                                }
+                                                @if (house.HasWifi)
+                                                {
+                                                    <span class="badge bg-light text-dark">
+                                                        <i class="fas fa-wifi me-1"></i>WiFi
+                                                    </span>
+                                                }
+                                                @if (house.HasAirConditioner)
+                                                {
+                                                    <span class="badge bg-light text-dark">
+                                                        <i class="fas fa-snowflake me-1"></i>Klima
+                                                    </span>
+                                                }
+                                                @if (house.HasGarden)
+                                                {
+                                                    <span class="badge bg-light text-dark">
+                                                        <i class="fas fa-tree me-1"></i>Bahçe
+                                                    </span>
+                                                }
+                                            </div>
+                                            <div class="d-flex justify-content-between align-items-center">
+                                                <h4 class="text-primary mb-0">@house.PricePerNight.ToString("C") <small class="text-muted">/gece</small></h4>
+                                                <a href="@Url.Action("House", "Home", new { id = house.TinyHouseID })" class="btn btn-outline-primary">
+                                                    <i class="fas fa-info-circle me-1"></i>Detaylar
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <!-- Popüler Tiny House'lar Bölümü -->
+    <div id="popular-houses" class="popular-houses-section">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-md-10">
+                    <h2 class="text-center mb-4">Popüler Tiny House'lar</h2>
+                    <div class="row">
+                        @foreach (var house in Model.Where(h => h.IsPopular))
+                        {
+                            <div class="col-md-4 mb-4">
+                                <div class="card h-100 shadow-sm border-0">
+                                    <div class="position-relative">
+                                        <img src="@house.ImageUrl" class="card-img-top" alt="@house.Name" style="height: 250px; object-fit: cover;">
+                                        @if (house.IsPopular)
+                                        {
+                                            <div class="position-absolute top-0 end-0 m-3">
+                                                <span class="badge bg-primary px-3 py-2">
+                                                    <i class="fas fa-star me-1"></i>Popüler
+                                                </span>
+                                            </div>
+                                        }
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="d-flex justify-content-between align-items-start mb-3">
+                                            <h5 class="card-title mb-0">@house.Name</h5>
+                                            <div class="d-flex align-items-center">
+                                                <i class="fas fa-star text-warning me-1"></i>
+                                                <span>@house.Rating.ToString("0.0")</span>
+                                            </div>
+                                        </div>
+                                        <p class="card-text text-muted mb-3">
+                                            <i class="fas fa-map-marker-alt me-2"></i>@house.Location
+                                        </p>
+                                        <div class="row g-3 mb-3">
+                                            <div class="col-6">
+                                                <div class="d-flex align-items-center">
+                                                    <i class="fas fa-users text-primary me-2"></i>
+                                                    <small>@house.MaxGuests kişi</small>
+                                                </div>
+                                            </div>
+                                            <div class="col-6">
+                                                <div class="d-flex align-items-center">
+                                                    <i class="fas fa-bed text-primary me-2"></i>
+                                                    <small>@house.BedCount yatak</small>
+                                                </div>
+                                            </div>
+                                            <div class="col-6">
+                                                <div class="d-flex align-items-center">
+                                                    <i class="fas fa-bath text-primary me-2"></i>
+                                                    <small>@house.BathroomCount banyo</small>
+                                                </div>
+                                            </div>
+                                            <div class="col-6">
+                                                <div class="d-flex align-items-center">
+                                                    <i class="fas fa-ruler-combined text-primary me-2"></i>
+                                                    <small>@house.SizeSqm m²</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="d-flex flex-wrap gap-2 mb-3">
+                                            @if (house.HasKitchen)
+                                            {
+                                                <span class="badge bg-light text-dark">
+                                                    <i class="fas fa-utensils me-1"></i>Mutfak
+                                                </span>
+                                            }
+                                            @if (house.HasWifi)
+                                            {
+                                                <span class="badge bg-light text-dark">
+                                                    <i class="fas fa-wifi me-1"></i>WiFi
+                                                </span>
+                                            }
+                                            @if (house.HasAirConditioner)
+                                            {
+                                                <span class="badge bg-light text-dark">
+                                                    <i class="fas fa-snowflake me-1"></i>Klima
+                                                </span>
+                                            }
+                                            @if (house.HasGarden)
+                                            {
+                                                <span class="badge bg-light text-dark">
+                                                    <i class="fas fa-tree me-1"></i>Bahçe
+                                                </span>
+                                            }
+                                        </div>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <h4 class="text-primary mb-0">@house.PricePerNight.ToString("C") <small class="text-muted">/gece</small></h4>
+                                            <a href="@Url.Action("House", "Home", new { id = house.TinyHouseID })" class="btn btn-outline-primary">
+                                                <i class="fas fa-info-circle me-1"></i>Detaylar
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section Styles {
+    <style>
+        .home-bg {
+            background: #f6fafd;
+            min-height: 100vh;
+        }
+        .page-background {
+            background-image: url('https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2053&q=80');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            position: relative;
+            min-height: 60vh;
+        }
+
+        .page-background::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.6) 100%);
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .popular-houses-section {
+            background: linear-gradient(135deg, #ffffff 0%, #f0f4f8 100%);
+            padding: 80px 0;
+            position: relative;
+            border-radius: 30px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.08);
+            margin: 40px 0;
+            overflow: hidden;
+        }
+
+        .popular-houses-section::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(135deg, 
+                rgba(52, 152, 219, 0.1) 0%,
+                rgba(46, 204, 113, 0.1) 50%,
+                rgba(52, 152, 219, 0.1) 100%);
+            border-radius: 32px;
+            z-index: -1;
+            opacity: 0.8;
+        }
+
+        .popular-houses-section::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg,
+                rgba(255, 255, 255, 0.1) 0%,
+                rgba(255, 255, 255, 0.05) 100%);
+            pointer-events: none;
+        }
+
+        .popular-houses-section h2 {
+            color: #2c3e50;
+            font-weight: 700;
+            margin-bottom: 2.5rem;
+            position: relative;
+            padding-bottom: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .popular-houses-section h2::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 4px;
+            background: linear-gradient(90deg, 
+                #3498db 0%,
+                #2ecc71 50%,
+                #3498db 100%);
+            border-radius: 4px;
+            box-shadow: 0 2px 8px rgba(46, 204, 113, 0.3);
+        }
+
+        .card {
+            border-radius: 20px;
+            border: none;
+            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+            background: #ffffff;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12) !important;
+        }
+
+        .card-img-top {
+            border-top-left-radius: 20px;
+            border-top-right-radius: 20px;
+            transition: transform 0.4s ease;
+        }
+
+        .card:hover .card-img-top {
+            transform: scale(1.05);
+        }
+
+        .badge {
+            font-weight: 600;
+            border-radius: 12px;
+            padding: 8px 16px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .badge.bg-primary {
+            background: linear-gradient(135deg, #3498db, #2980b9) !important;
+        }
+
+        .badge.bg-light {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef) !important;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .btn-primary {
+            padding: 12px 30px;
+            border-radius: 30px;
+        }
+
+        #popular-houses {
+            scroll-margin-top: 2rem;
+        }
+
+        .why-tiny-house-card {
+            background-image: url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80');
+            background-size: cover;
+            background-position: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .why-tiny-house-card .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.6) 100%);
+        }
+
+        .why-tiny-house-card .content {
+            z-index: 1;
+        }
+
+        .why-tiny-house-card .feature-box {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            border-radius: 15px;
+            transition: transform 0.3s ease;
+        }
+
+        .why-tiny-house-card .feature-box:hover {
+            transform: translateY(-5px);
+        }
+
+        .why-tiny-house-card h5 {
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        .why-tiny-house-card p {
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 0;
+        }
+
+        .why-tiny-house-card .btn-light {
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            font-weight: 500;
+        }
+
+        .why-tiny-house-card .btn-light:hover {
+            background: white;
+            transform: translateY(-2px);
+        }
+
+        .search-filter-section {
+            padding: 40px 0;
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+            position: relative;
+            margin: 40px 0;
+        }
+
+        .search-filter-card {
+            background: #fff;
+            border-radius: 32px;
+            padding: 36px 32px 32px 32px;
+            box-shadow: 0 8px 32px rgba(52, 152, 219, 0.07);
+            border: 1.5px solid #e3eafc;
+            position: relative;
+            overflow: visible;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .search-filter-form .row.g-4.align-items-end {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            justify-content: center;
+            gap: 0 24px;
+        }
+        .search-filter-form .col-md-2, .search-filter-form .col-md-3, .search-filter-form .col-md-1 {
+            flex: 1 1 220px;
+            min-width: 220px;
+            max-width: 260px;
+            margin-bottom: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+        }
+        .search-filter-form .col-md-1 {
+            max-width: 220px;
+            flex: 1 1 220px;
+        }
+        .form-group {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+        }
+        .form-label {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .form-select, .form-control {
+            min-height: 48px;
+            border-radius: 16px;
+            font-size: 1rem;
+        }
+        .rating-slider,
+        .price-slider {
+            padding: 8px 8px 4px 8px !important;
+            min-height: 48px !important;
+            border-radius: 10px !important;
+            font-size: 0.95rem !important;
+            background: #f8fafd !important;
+        }
+
+        .rating-slider .form-range,
+        .price-slider .form-range {
+            height: 1.1rem !important;
+            margin-bottom: 0.2rem !important;
+        }
+
+        .rating-slider .slider-value,
+        .price-slider .slider-value,
+        .rating-slider .current-value,
+        .price-slider .current-value {
+            font-size: 0.95rem !important;
+        }
+
+        .rating-slider .current-value,
+        .price-slider .current-value {
+            margin-top: 0 !important;
+        }
+
+        .form-range::-webkit-slider-thumb {
+            width: 16px;
+            height: 16px;
+        }
+        .form-range::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+        }
+        .form-range::-ms-thumb {
+            width: 16px;
+            height: 16px;
+        }
+
+        @@media (max-width: 768px) {
+            .rating-slider,
+            .price-slider {
+                min-height: 36px !important;
+                padding: 6px 4px 2px 4px !important;
+                font-size: 0.9rem !important;
+            }
+            .form-range::-webkit-slider-thumb,
+            .form-range::-moz-range-thumb,
+            .form-range::-ms-thumb {
+                width: 14px;
+                height: 14px;
+            }
+        }
+        .search-filter-form .btn-primary {
+            margin-top: 0;
+            align-self: stretch;
+            min-width: 100%;
+            height: 48px;
+            font-size: 1.1rem;
+            border-radius: 16px;
+            box-shadow: 0 4px 16px rgba(52, 152, 219, 0.13);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        @@media (max-width: 1200px) {
+            .search-filter-form .row.g-4.align-items-end {
+                gap: 0 12px;
+            }
+        }
+        @@media (max-width: 992px) {
+            .search-filter-card {
+                padding: 24px 10px 20px 10px;
+            }
+            .search-filter-form .row.g-4.align-items-end {
+                flex-direction: column;
+                gap: 18px 0;
+            }
+            .search-filter-form .col-md-2, .search-filter-form .col-md-3, .search-filter-form .col-md-1 {
+                max-width: 100%;
+                min-width: 0;
+            }
+            .search-filter-form .btn-primary {
+                width: 100%;
+                align-self: stretch;
+            }
+        }
+        .smooth-scroll {
+            transition: all 0.3s ease;
+        }
+
+        .smooth-scroll:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        .why-tiny-house-cards {
+            margin-top: 1rem;
+            padding: 1.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .why-tiny-house-cards h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            padding: 1rem;
+            height: 100%;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(5px);
+            text-align: center;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-3px);
+            background: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .feature-card .icon-wrapper {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, rgba(52, 152, 219, 0.2), rgba(41, 128, 185, 0.2));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1rem;
+            border: 1px solid rgba(52, 152, 219, 0.3);
+            box-shadow: 0 2px 8px rgba(52, 152, 219, 0.1);
+        }
+
+        .feature-card .icon-wrapper i {
+            font-size: 1.5rem;
+            color: #3498db;
+            text-shadow: 0 2px 4px rgba(52, 152, 219, 0.2);
+        }
+
+        .feature-card:hover .icon-wrapper {
+            background: linear-gradient(135deg, rgba(52, 152, 219, 0.3), rgba(41, 128, 185, 0.3));
+            border-color: rgba(52, 152, 219, 0.4);
+            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.15);
+        }
+
+        .feature-card:hover .icon-wrapper i {
+            color: #2980b9;
+        }
+
+        .feature-card h4 {
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .feature-card p {
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 0;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        @@media (max-width: 768px) {
+            .why-tiny-house-cards {
+                padding: 1rem;
+            }
+            
+            .feature-card {
+                padding: 0.75rem;
+            }
+            
+            .feature-card .icon-wrapper {
+                width: 35px;
+                height: 35px;
+                margin-bottom: 0.5rem;
+            }
+            
+            .feature-card h4 {
+                font-size: 0.9rem;
+            }
+            
+            .feature-card p {
+                font-size: 0.8rem;
+            }
+        }
+        .rating-stars-filter .star-filter {
+            cursor: pointer;
+            font-size: 1.5rem;
+            color: #e0e0e0;
+            transition: color 0.2s;
+        }
+        .rating-stars-filter .star-filter.selected {
+            color: #f7b731;
+        }
+        .rating-stars-filter .star-filter.hovered {
+            color: #f7b731;
+        }
+        .rating-stars-filter {
+            user-select: none;
+        }
+        .form-group input[type='number']::-webkit-inner-spin-button,
+        .form-group input[type='number']::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        .form-group input[type='number'] {
+            appearance: textfield;
+        }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const starsContainer = document.querySelector('.rating-stars-filter');
+            const stars = starsContainer.querySelectorAll('.star-filter');
+            const input = document.getElementById('minRatingInput');
+
+            function updateStars(value) {
+                stars.forEach((star, index) => {
+                    if (index < value) {
+                        star.classList.add('selected');
+                    } else {
+                        star.classList.remove('selected');
+                    }
+                });
+            }
+
+            function handleHover(value) {
+                stars.forEach((star, index) => {
+                    if (index < value) {
+                        star.classList.add('hovered');
+                    } else {
+                        star.classList.remove('hovered');
+                    }
+                });
+            }
+
+            stars.forEach((star, index) => {
+                star.addEventListener('mouseenter', () => {
+                    handleHover(index + 1);
+                });
+
+                star.addEventListener('mouseleave', () => {
+                    handleHover(0);
+                });
+
+                star.addEventListener('click', () => {
+                    const value = index + 1;
+                    input.value = value;
+                    updateStars(value);
+                });
+            });
+
+            starsContainer.addEventListener('mouseleave', () => {
+                const currentValue = parseInt(input.value) || 0;
+                updateStars(currentValue);
+            });
+
+            // Sayfa yüklenince mevcut değeri uygula
+            const initialValue = parseInt(input.value) || 0;
+            updateStars(initialValue);
+        });
+    </script>
+}
+

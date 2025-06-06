@@ -1,0 +1,115 @@
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 60px;
+  background: #f8f9fa;
+  color: #222;
+  font-family: 'Segoe UI', 'Roboto', Arial, sans-serif;
+}
+
+.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
+  color: var(--bs-secondary-color);
+  text-align: end;
+}
+
+.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
+  text-align: start;
+}
+
+.navbar {
+  background: linear-gradient(90deg, #4e54c8 0%, #8f94fb 100%);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+.navbar .navbar-brand, .navbar .nav-link {
+  color: #fff !important;
+  font-weight: 500;
+}
+
+.card {
+  border-radius: 16px;
+  box-shadow: 0 2px 16px rgba(80,80,160,0.08);
+  border: none;
+}
+.card-title {
+  color: #4e54c8;
+  font-weight: 600;
+}
+
+.btn-primary {
+  background: linear-gradient(90deg, #4e54c8 0%, #8f94fb 100%);
+  border: none;
+  font-weight: 500;
+  border-radius: 8px;
+  transition: background 0.2s;
+}
+.btn-primary:hover {
+  background: linear-gradient(90deg, #8f94fb 0%, #4e54c8 100%);
+}
+
+.table {
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(80,80,160,0.06);
+}
+.table th {
+  background: #f1f3fa;
+  color: #4e54c8;
+  font-weight: 600;
+}
+.table td, .table th {
+  vertical-align: middle;
+}
+
+input, select, textarea {
+  border-radius: 8px !important;
+  border: 1px solid #d1d5db !important;
+  padding: 8px 12px !important;
+  background: #f9f9fb !important;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: #4e54c8 !important;
+  box-shadow: 0 0 0 2px #8f94fb33 !important;
+}
+
+h1, h2, h3, h4 {
+  color: #4e54c8;
+  font-weight: 700;
+}
+
+.alert-success {
+  background: linear-gradient(90deg, #a8ff78 0%, #78ffd6 100%);
+  color: #222;
+  border: none;
+  border-radius: 8px;
+}
+
+footer {
+  background: #4e54c8;
+  color: #fff;
+  padding: 16px 0;
+  margin-top: 40px;
+  border-radius: 0 0 16px 16px;
+}
+
+/* Responsive kartlar */
+@media (max-width: 768px) {
+  .card { margin-bottom: 16px; }
+}

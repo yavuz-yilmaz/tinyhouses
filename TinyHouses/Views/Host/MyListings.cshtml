@@ -1,0 +1,109 @@
+@model IEnumerable<TinyHouses.Models.TinyHouse>
+
+@{
+    ViewData["Title"] = "İlanlarım";
+}
+
+<div class="container mt-5">
+    <!-- Başlık ve Yeni İlan Ekleme Butonu -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold text-primary">İlanlarım</h2>
+            <p class="text-muted">Tiny House ilanlarınızı yönetin</p>
+        </div>
+        <a href="@Url.Action("AddListing", "Host")" class="btn btn-success rounded-pill shadow-sm px-4">
+            <i class="fas fa-plus me-2"></i> Yeni İlan Ekle
+        </a>
+    </div>
+
+    <!-- Bildirimler -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show shadow-sm rounded" role="alert">
+            <i class="fas fa-check-circle me-2"></i> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm rounded" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i> @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- İlan Yok Görünümü -->
+    @if (!Model.Any())
+    {
+        <div class="card border-0 shadow-sm rounded p-5 text-center my-5">
+            <div class="py-5">
+                <i class="fas fa-home text-muted mb-4" style="font-size: 4rem;"></i>
+                <h3 class="fw-bold mb-3">Henüz İlanınız Bulunmuyor</h3>
+                <p class="text-muted mb-4">Tiny House'ınızı kiraya vererek ek gelir elde etmeye başlayın.</p>
+                <a href="@Url.Action("AddListing", "Host")" class="btn btn-primary btn-lg rounded-pill px-5">
+                    <i class="fas fa-plus me-2"></i> İlk İlanınızı Ekleyin
+                </a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <!-- İlanlar Grid Görünümü -->
+        <div class="row g-4">
+            @foreach (var house in Model)
+            {
+                <div class="col-lg-4 col-md-6">
+                    <div class="card h-100 border-0 shadow-sm rounded-3 overflow-hidden hover-effect">
+                        <div class="position-relative">
+                            <img src="@house.ImageUrl" class="card-img-top" alt="@house.Name" style="height: 220px; object-fit: cover;">
+                            <div class="position-absolute top-0 end-0 m-2">
+                                <span class="badge @(house.IsAvailable ? "bg-success" : "bg-danger") rounded-pill px-3 py-2">
+                                    @(house.IsAvailable ? "Müsait" : "Dolu")
+                                </span>
+                            </div>
+                        </div>
+                        <div class="card-body p-4">
+                            <h5 class="card-title fw-bold mb-2">@house.Name</h5>
+                            <p class="card-text text-muted mb-3">
+                                <i class="fas fa-map-marker-alt me-2"></i> @house.Location
+                            </p>
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <span class="fs-5 fw-bold text-primary">@house.PricePerNight.ToString("C")</span>
+                                <span class="text-muted">/ gece</span>
+                            </div>
+                            <div class="d-flex gap-2 mt-3">
+                                <a href="@Url.Action("EditListing", "Host", new { id = house.TinyHouseID })" class="btn btn-outline-primary flex-grow-1">
+                                    <i class="fas fa-edit me-2"></i> Düzenle
+                                </a>
+                                <form asp-action="DeleteListing" asp-route-id="@house.TinyHouseID" method="post" class="flex-grow-1">
+                                    <button type="submit" class="btn btn-outline-danger w-100" 
+                                            onclick="return confirm('Bu ilanı silmek istediğinizden emin misiniz?')">
+                                        <i class="fas fa-trash-alt me-2"></i> Sil
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <style>
+        .hover-effect {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .hover-effect:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
+        }
+        .card-title {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+    </style>
+}

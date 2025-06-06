@@ -1,0 +1,203 @@
+@{
+    ViewBag.Title = "Kayıt Ol";
+}
+
+<div class="register-page">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                <div class="register-card">
+                    <div class="text-center mb-4">
+                        <h2 class="register-title">Kayıt Ol</h2>
+                        <p class="text-muted">Tiny House deneyimine başlamak için hesap oluşturun</p>
+                    </div>
+
+                    @if (!ViewData.ModelState.IsValid)
+                    {
+                        <div class="alert alert-danger">
+                            <div asp-validation-summary="All" class="text-danger"></div>
+                        </div>
+                    }
+
+                    <form method="post" class="register-form">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-4">
+                                    <label for="Fullname" class="form-label">
+                                        <i class="fas fa-user me-2"></i>Ad Soyad
+                                    </label>
+                                    <input type="text" class="form-control" id="Fullname" name="Fullname" required 
+                                           placeholder="Ad Soyad" />
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group mb-4">
+                                    <label for="Username" class="form-label">
+                                        <i class="fas fa-at me-2"></i>Kullanıcı Adı
+                                    </label>
+                                    <input type="text" class="form-control" id="Username" name="Username" required 
+                                           placeholder="kullaniciadi" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group mb-4">
+                            <label for="Email" class="form-label">
+                                <i class="fas fa-envelope me-2"></i>Email
+                            </label>
+                            <input type="email" class="form-control" id="Email" name="Email" required 
+                                   placeholder="ornek@email.com" />
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-4">
+                                    <label for="Password" class="form-label">
+                                        <i class="fas fa-lock me-2"></i>Şifre
+                                    </label>
+                                    <input type="password" class="form-control" id="Password" name="Password" required 
+                                           placeholder="••••••••" />
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group mb-4">
+                                    <label for="ConfirmPassword" class="form-label">
+                                        <i class="fas fa-lock me-2"></i>Şifre Tekrar
+                                    </label>
+                                    <input type="password" class="form-control" id="ConfirmPassword" name="ConfirmPassword" required 
+                                           placeholder="••••••••" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group mb-4">
+                            <label for="Role" class="form-label">
+                                <i class="fas fa-user-tag me-2"></i>Hesap Türü
+                            </label>
+                            <select class="form-control" id="Role" name="Role" required>
+                                <option value="Tenant">Kiracı</option>
+                                <option value="Host">Ev Sahibi</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 mb-3">
+                            <i class="fas fa-user-plus me-2"></i>Kayıt Ol
+                        </button>
+                    </form>
+
+                    <div class="text-center mt-4">
+                        <p class="mb-0">Zaten hesabınız var mı?</p>
+                        <a href="@Url.Action("Login", "Account")" class="btn btn-outline-primary mt-2">
+                            <i class="fas fa-sign-in-alt me-2"></i>Giriş Yap
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .register-page {
+            min-height: calc(100vh - 80px);
+            display: flex;
+            align-items: center;
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+            padding: 40px 0;
+        }
+
+        .register-card {
+            background: #fff;
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 8px 32px rgba(52, 152, 219, 0.07);
+            border: 1.5px solid #e3eafc;
+        }
+
+        .register-title {
+            color: #2c3e50;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+
+        .form-control {
+            height: 48px;
+            border-radius: 16px;
+            border: 1.5px solid #e3eafc;
+            padding: 0.75rem 1rem;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            border-color: #3498db;
+            box-shadow: 0 0 0 0.2rem rgba(52, 152, 219, 0.15);
+        }
+
+        select.form-control {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%232c3e50' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            background-size: 16px 12px;
+            padding-right: 2.5rem;
+        }
+
+        .btn-primary {
+            height: 48px;
+            border-radius: 16px;
+            font-weight: 600;
+            font-size: 1rem;
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            border: none;
+            box-shadow: 0 4px 16px rgba(52, 152, 219, 0.13);
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.2);
+        }
+
+        .btn-outline-primary {
+            height: 48px;
+            border-radius: 16px;
+            font-weight: 600;
+            font-size: 1rem;
+            border: 1.5px solid #3498db;
+            color: #3498db;
+            transition: all 0.3s ease;
+        }
+
+        .btn-outline-primary:hover {
+            background: #3498db;
+            color: #fff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(52, 152, 219, 0.13);
+        }
+
+        .alert {
+            border-radius: 16px;
+            border: none;
+            padding: 1rem;
+        }
+
+        .alert-danger {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        @@media (max-width: 768px) {
+            .register-card {
+                padding: 30px 20px;
+            }
+        }
+    </style>
+}

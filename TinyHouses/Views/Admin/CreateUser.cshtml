@@ -1,0 +1,66 @@
+@model TinyHouses.Models.User
+@{
+    ViewData["Title"] = "Yeni Kullanıcı Ekle";
+}
+
+<div class="admin-bg py-5">
+    <div class="container">
+        <h1 class="display-6 fw-bold text-center mb-5" style="color:#2c3e50; letter-spacing:1px;">Yeni Kullanıcı Ekle</h1>
+        <div class="row justify-content-center">
+            <div class="col-lg-6 col-md-8">
+                <div class="card shadow-sm border-0">
+                    <div class="card-body p-4">
+                        <form asp-action="CreateUser" method="post">
+                            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                            <div class="mb-3">
+                                <label asp-for="Username" class="form-label">Kullanıcı Adı</label>
+                                <input asp-for="Username" class="form-control" />
+                                <span asp-validation-for="Username" class="text-danger"></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="Email" class="form-label">Email</label>
+                                <input asp-for="Email" class="form-control" type="email" />
+                                <span asp-validation-for="Email" class="text-danger"></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="PasswordHash" class="form-label">Şifre</label>
+                                <input asp-for="PasswordHash" class="form-control" type="password" />
+                                <span asp-validation-for="PasswordHash" class="text-danger"></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="Fullname" class="form-label">Ad Soyad</label>
+                                <input asp-for="Fullname" class="form-control" />
+                                <span asp-validation-for="Fullname" class="text-danger"></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label asp-for="Role" class="form-label">Rol</label>
+                                <select asp-for="Role" class="form-select">
+                                    <option value="Tenant">Kiracı</option>
+                                    <option value="Host">Ev Sahibi</option>
+                                    <option value="Admin">Admin</option>
+                                </select>
+                                <span asp-validation-for="Role" class="text-danger"></span>
+                            </div>
+
+                            <div class="d-flex gap-2 justify-content-end mt-4">
+                                <button type="submit" class="btn btn-primary px-4">
+                                    <i class="fas fa-save me-1"></i> Kaydet
+                                </button>
+                                <a asp-action="UserList" class="btn btn-secondary px-4">İptal</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+} 

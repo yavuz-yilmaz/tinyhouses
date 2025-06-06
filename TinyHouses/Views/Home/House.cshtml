@@ -1,0 +1,673 @@
+@model HouseViewModel
+@inject TinyHouses.Services.CommentService _commentService
+
+@{
+    ViewData["Title"] = Model.House.Name;
+}
+
+@section Styles {
+    <style>
+        .card {
+            transition: all 0.3s ease;
+            border: 1px solid rgba(0,0,0,0.1);
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+            border-color: rgba(0,0,0,0.2);
+        }
+
+        .card-body {
+            transition: all 0.3s ease;
+        }
+
+        .card:hover .card-body {
+            background-color: rgba(255,255,255,0.98);
+        }
+
+        .badge {
+            transition: all 0.3s ease;
+        }
+
+        .card:hover .badge {
+            transform: scale(1.05);
+        }
+
+        .btn {
+            transition: all 0.3s ease;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+    </style>
+}
+
+<div class="container mt-4">
+    <!-- Hero Section -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="position-relative">
+                <img src="@Model.House.ImageUrl" class="img-fluid rounded-4 w-100" alt="@Model.House.Name" style="height: 500px; object-fit: cover;">
+                <div class="position-absolute bottom-0 start-0 p-4 text-white" style="background: linear-gradient(transparent, rgba(0,0,0,0.7)); width: 100%;">
+                    <h1 class="display-4 mb-2">@Model.House.Name</h1>
+                    <p class="lead mb-0">
+                        <i class="fas fa-map-marker-alt me-2"></i>@Model.House.Location
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Sol Taraf - Ev Detayları -->
+        <div class="col-lg-8">
+            <!-- Ev Sahibi Bilgisi -->
+            @if (Model.Host != null)
+            {
+                <div class="card shadow-sm mb-4">
+                    <div class="card-body d-flex align-items-center">
+                        <div class="me-4">
+                            <i class="fas fa-user-circle fa-3x text-primary"></i>
+                        </div>
+                        <div>
+                            <h5 class="mb-1">Ev Sahibi</h5>
+                            <div><strong>Ad Soyad:</strong> @Model.Host.Fullname</div>
+                            <div><strong>Kullanıcı Adı:</strong> @Model.Host.Username</div>
+                            <div><strong>Email:</strong> <a href="mailto:@Model.Host.Email">@Model.Host.Email</a></div>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <!-- Fiyat ve Temel Bilgiler -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h2 class="text-primary mb-0">@Model.House.PricePerNight.ToString("C") <small class="text-muted">/ gece</small></h2>
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-star text-warning me-1"></i>
+                            <span class="h5 mb-0">@Model.House.Rating.ToString("0.0")</span>
+                        </div>
+                    </div>
+                    <div class="row g-4">
+                        <div class="col-6 col-md-3">
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-users text-primary me-2"></i>
+                                <div>
+                                    <small class="text-muted d-block">Maksimum Misafir</small>
+                                    <strong>@Model.House.MaxGuests kişi</strong>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-bed text-primary me-2"></i>
+                                <div>
+                                    <small class="text-muted d-block">Yatak Odası</small>
+                                    <strong>@Model.House.BedCount oda</strong>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-bath text-primary me-2"></i>
+                                <div>
+                                    <small class="text-muted d-block">Banyo</small>
+                                    <strong>@Model.House.BathroomCount adet</strong>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-ruler-combined text-primary me-2"></i>
+                                <div>
+                                    <small class="text-muted d-block">Alan</small>
+                                    <strong>@Model.House.SizeSqm m²</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Açıklama -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h3 class="card-title mb-4">Açıklama</h3>
+                    <p class="card-text">@Model.House.Description</p>
+                </div>
+            </div>
+
+            <!-- Özellikler -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h3 class="card-title mb-4">Özellikler</h3>
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <ul class="list-unstyled">
+                                <li class="mb-3">
+                                    <i class="fas @(Model.House.HasKitchen ? "fa-check text-success" : "fa-times text-danger") me-2"></i>
+                                    Mutfak
+                                </li>
+                                <li class="mb-3">
+                                    <i class="fas @(Model.House.HasWifi ? "fa-check text-success" : "fa-times text-danger") me-2"></i>
+                                    WiFi
+                                </li>
+                                <li class="mb-3">
+                                    <i class="fas @(Model.House.HasAirConditioner ? "fa-check text-success" : "fa-times text-danger") me-2"></i>
+                                    Klima
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <ul class="list-unstyled">
+                                <li class="mb-3">
+                                    <i class="fas @(Model.House.HasGarden ? "fa-check text-success" : "fa-times text-danger") me-2"></i>
+                                    Bahçe
+                                </li>
+                                <li class="mb-3">
+                                    <i class="fas @(Model.House.IsAvailable ? "fa-check text-success" : "fa-times text-danger") me-2"></i>
+                                    Müsaitlik Durumu
+                                </li>
+                                <li class="mb-3">
+                                    <i class="fas @(Model.House.IsPopular ? "fa-check text-success" : "fa-times text-danger") me-2"></i>
+                                    Popüler Ev
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Konum Bilgileri -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h3 class="card-title mb-4">Konum Bilgileri</h3>
+                    <div class="d-flex align-items-center mb-3">
+                        <i class="fas fa-map-marker-alt text-primary me-2"></i>
+                        <span>@Model.House.Location</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Yorumlar ve Değerlendirmeler -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-white" style="cursor: pointer;" data-bs-toggle="collapse" data-bs-target="#reviewsSection">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h3 class="card-title mb-0">Yorumlar ve Değerlendirmeler</h3>
+                        <i class="fas fa-chevron-down text-primary"></i>
+                    </div>
+                </div>
+                <div class="collapse" id="reviewsSection">
+                    <div class="card-body">
+                        @if (!Model.Comments.Any())
+                        {
+                            <div class="text-center py-4">
+                                <i class="fas fa-comments fa-3x text-muted mb-3"></i>
+                                <h5 class="text-muted">Henüz yorum yapılmamış.</h5>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="reviews-list">
+                                @foreach (var comment in Model.Comments)
+                                {
+                                    <div class="review-item mb-4">
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <div class="d-flex align-items-center">
+                                                <div class="user-avatar">
+                                                    <i class="fas fa-user"></i>
+                                                </div>
+                                                <div class="ms-3">
+                                                    <h6 class="mb-0">@comment.User.Username</h6>
+                                                    <small class="text-muted">
+                                                        <i class="fas fa-clock me-1"></i>
+                                                        @comment.CreatedAt.ToString("dd MMMM yyyy, HH:mm")
+                                                    </small>
+                                                </div>
+                                            </div>
+                                            <div class="rating">
+                                                @for (int i = 0; i < comment.Star; i++)
+                                                {
+                                                    <i class="fas fa-star text-warning"></i>
+                                                }
+                                                @for (int i = comment.Star; i < 5; i++)
+                                                {
+                                                    <i class="far fa-star text-warning"></i>
+                                                }
+                                            </div>
+                                        </div>
+                                        <div class="comment-content p-3 bg-light rounded">
+                                            <p class="mb-0">@comment.CommentText</p>
+                                        </div>
+
+                                        @if (Model.CommentAnswers.ContainsKey(comment.CommentID))
+                                        {
+                                            var answer = Model.CommentAnswers[comment.CommentID];
+                                            <div class="owner-response mt-3 ms-4">
+                                                <div class="d-flex align-items-center mb-2">
+                                                    <div class="user-avatar">
+                                                        <i class="fas fa-user-tie"></i>
+                                                    </div>
+                                                    <div class="ms-3">
+                                                        <h6 class="mb-0">@answer.User.Username</h6>
+                                                        <small class="text-muted">
+                                                            <i class="fas fa-clock me-1"></i>
+                                                            @answer.CreatedAt.ToString("dd MMMM yyyy, HH:mm")
+                                                        </small>
+                                                    </div>
+                                                </div>
+                                                <div class="response-content p-3 bg-white rounded border">
+                                                    <p class="mb-0">@answer.Answer</p>
+                                                </div>
+                                            </div>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sağ Taraf - Rezervasyon ve Takvim -->
+        <div class="col-lg-4">
+            <!-- Rezervasyon Takvimi -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h3 class="card-title mb-4">Rezervasyon Takvimi</h3>
+                    <div id="calendar" class="calendar-container"></div>
+                    <div class="mt-4">
+                        <div class="d-flex align-items-center gap-3 flex-wrap" style="background: #f8f9fa; border-radius: 8px; padding: 12px 16px;">
+                            <span class="d-flex align-items-center gap-2">
+                                <span style="display:inline-block;width:20px;height:20px;background:#e8f5e9;border-radius:4px;border:1px solid #b2dfdb;"></span>
+                                <span style="color:#333;font-size:0.97em;">Müsait</span>
+                            </span>
+                            <span class="d-flex align-items-center gap-2">
+                                <span style="display:inline-block;width:20px;height:20px;background:#0d6efd;opacity:0.7;border-radius:4px;border:1px solid #0d6efd;"></span>
+                                <span style="color:#333;font-size:0.97em;">Dolu</span>
+                            </span>
+                            <span class="d-flex align-items-center gap-2">
+                                <span style="display:inline-block;width:20px;height:20px;background:#fff9c4;border-radius:4px;border:1px solid #ffe082;"></span>
+                                <span style="color:#333;font-size:0.97em;">Seçilen</span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Fiyat ve Rezervasyon -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <h3 class="card-title mb-4">Fiyat ve Rezervasyon</h3>
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div>
+                            <h4 class="text-primary mb-0">@Model.House.PricePerNight.ToString("C")</h4>
+                            <small class="text-muted">gece başına</small>
+                        </div>
+                    </div>
+                    <div id="reservationError" class="alert alert-danger d-none mb-3"></div>
+                    <form asp-controller="Home" asp-action="Reserve" method="post" id="reservationForm">
+                        <input type="hidden" name="houseId" value="@Model.House.TinyHouseID" />
+                        <div class="mb-3">
+                            <label for="startDate" class="form-label">Giriş Tarihi</label>
+                            <input type="date" class="form-control" id="startDate" name="startDate" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="endDate" class="form-label">Çıkış Tarihi</label>
+                            <input type="date" class="form-control" id="endDate" name="endDate" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Rezervasyon Yap</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <link href="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.css" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.js"></script>
+    <style>
+        .calendar-container {
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+        }
+        
+        .fc {
+            font-family: inherit !important;
+        }
+        
+        .fc .fc-toolbar-title {
+            font-size: 1.2em !important;
+            font-weight: 600 !important;
+            color: #333;
+        }
+        
+        .fc .fc-button {
+            background-color: #0d6efd !important;
+            border-color: #0d6efd !important;
+            font-size: 0.9em !important;
+            padding: 0.4em 0.8em !important;
+            text-transform: capitalize !important;
+        }
+        
+        .fc .fc-button:hover {
+            background-color: #0b5ed7 !important;
+            border-color: #0a58ca !important;
+        }
+        
+        .fc .fc-button-primary:not(:disabled).fc-button-active,
+        .fc .fc-button-primary:not(:disabled):active {
+            background-color: #0a58ca !important;
+            border-color: #0a58ca !important;
+        }
+        
+        .fc .fc-daygrid-day {
+            transition: background-color 0.2s;
+        }
+        
+        .fc .fc-daygrid-day:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .fc .fc-day-today {
+            background-color: #e8f4ff !important;
+        }
+        
+        .fc-event {
+            border-radius: 4px !important;
+            padding: 2px 4px !important;
+            font-size: 0.85em !important;
+        }
+        
+        .fc-event-title {
+            font-weight: 500 !important;
+        }
+        
+        .fc .fc-daygrid-day-number {
+            padding: 8px !important;
+            color: #495057 !important;
+            text-decoration: none !important;
+        }
+        
+        .fc .fc-col-header-cell {
+            padding: 8px 0 !important;
+            background-color: #f8f9fa !important;
+        }
+        
+        .fc .fc-col-header-cell-cushion {
+            color: #495057 !important;
+            text-decoration: none !important;
+            font-weight: 600 !important;
+        }
+
+        /* Tüm günler için (diğer aylar ve geçmiş dahil) yeşil arka plan */
+        .fc .fc-daygrid-day {
+            background-color: #e8f5e9 !important;
+        }
+        /* Seçili günler için sarı arka plan */
+        .fc .fc-highlight {
+            background-color: #fff9c4 !important;
+        }
+        /* Rezerve edilmiş günler için ana mavi ve yarı saydam arka plan */
+        .fc-event.background-event {
+            background-color: #0d6efd !important;
+            border-color: #0d6efd !important;
+            opacity: 0.7 !important;
+            z-index: 1 !important;
+        }
+        /* Rezerve günlerde gün numarası beyaz */
+        .fc-daygrid-day.fc-reserved-day .fc-daygrid-day-number {
+            color: #fff !important;
+            font-weight: 600 !important;
+        }
+        /* FullCalendar sağ üstteki 'Ay' butonunu gizle */
+        .fc-dayGridMonth-button {
+            display: none !important;
+        }
+        /* Takvim ikonlu buton stili */
+        .calendar-picker-btn {
+            background: #0d6efd;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            padding: 6px 12px;
+            font-size: 1.1em;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .calendar-picker-btn:hover {
+            background: #0b5ed7;
+        }
+        .calendar-picker-input {
+            display: none;
+        }
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #e9ecef;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6c757d;
+        }
+        .rating {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        .review-item {
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            padding-bottom: 1rem;
+        }
+        .review-item:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+        .comment-content {
+            background: #f8f9fa;
+            border-radius: 12px;
+            margin-top: 0.5rem;
+        }
+        .owner-response {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 1rem;
+        }
+        .response-content {
+            background: #fff;
+            border-radius: 12px;
+            margin-top: 0.5rem;
+        }
+    </style>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Takvim ikonlu butonu ve inputu ekle
+            var calendarToolbar = document.createElement('div');
+            calendarToolbar.style.display = 'flex';
+            calendarToolbar.style.justifyContent = 'flex-end';
+            calendarToolbar.style.marginBottom = '8px';
+            calendarToolbar.innerHTML = `
+                <button class="calendar-picker-btn" id="calendarMonthPickerBtn">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16">
+                        <path d="M3 0a1 1 0 0 0-1 1v1H1.5A1.5 1.5 0 0 0 0 3.5v11A1.5 1.5 0 0 0 1.5 16h13a1.5 1.5 0 0 0 1.5-1.5v-11A1.5 1.5 0 0 0 14.5 2H14V1a1 1 0 0 0-2 0v1H4V1a1 1 0 0 0-1-1zM1.5 3h13A.5.5 0 0 1 15 3.5V5H1V3.5A.5.5 0 0 1 1.5 3zm13 12h-13A.5.5 0 0 1 1 14.5V6h14v8.5a.5.5 0 0 1-.5.5z"/>
+                    </svg>
+                    <span id="calendarMonthPickerLabel">Ay/Yıl Seç</span>
+                </button>
+                <input type="month" id="calendarMonthPickerInput" class="calendar-picker-input" />
+            `;
+            document.getElementById('calendar').parentElement.insertBefore(calendarToolbar, document.getElementById('calendar'));
+
+            var calendarEl = document.getElementById('calendar');
+            var calendar = new FullCalendar.Calendar(calendarEl, {
+                initialView: 'dayGridMonth',
+                headerToolbar: {
+                    left: 'prev,next today',
+                    center: 'title',
+                    right: '' // 'dayGridMonth' butonunu kaldır
+                },
+                locale: 'tr',
+                selectable: true,
+                selectMirror: true,
+                dayMaxEvents: false,
+                selectAllow: function(selectInfo) {
+                    // Bugünün tarihini al
+                    var today = new Date();
+                    today.setHours(0, 0, 0, 0);
+
+                    // Seçilen başlangıç tarihi bugünden önce mi kontrol et
+                    if (selectInfo.start < today) {
+                        showError("Geçmiş tarihlere rezervasyon yapılamaz.");
+                        return false;
+                    }
+
+                    // Seçilen tarih aralığında rezervasyon var mı kontrol et
+                    var hasReservation = false;
+                    calendar.getEvents().forEach(function(event) {
+                        if (selectInfo.start < event.end && selectInfo.end > event.start) {
+                            hasReservation = true;
+                        }
+                    });
+
+                    if (hasReservation) {
+                        showError("Seçilen tarih aralığında başka bir rezervasyon bulunmaktadır.");
+                        return false;
+                    }
+
+                    return true;
+                },
+                select: function(info) {
+                    // Set start date
+                    document.getElementById('startDate').value = info.startStr;
+                    // Set end date (end date is exclusive in FullCalendar, so we don't need to subtract a day)
+                    document.getElementById('endDate').value = info.endStr;
+                    // Hata mesajını temizle
+                    hideError();
+                },
+                eventDidMount: function(info) {
+                    // Tooltip ekle
+                    info.el.title = 'Rezerve Edildi';
+                },
+                events: [
+                    @foreach (var reservation in Model.Reservations.Where(r => !string.IsNullOrEmpty(r.Status) && r.Status.ToLower() != "rejected" && r.Status.ToLower() != "cancelled"))
+                    {
+                        <text>
+                        {
+                            title: '',
+                            start: '@reservation.StartDate.ToString("yyyy-MM-dd")',
+                            end: '@reservation.EndDate.AddDays(1).ToString("yyyy-MM-dd")',
+                            backgroundColor: '#0d6efd',
+                            borderColor: '#0d6efd',
+                            display: 'background',
+                            classNames: ['background-event']
+                        },
+                        </text>
+                    }
+                ],
+                buttonText: {
+                    today: 'Bugün',
+                    month: 'Ay'
+                },
+                views: {
+                    dayGridMonth: {
+                        titleFormat: { year: 'numeric', month: 'long' }
+                    }
+                },
+                eventAfterAllRender: function() {
+                    document.querySelectorAll('.background-event').forEach(function(ev) {
+                        var parent = ev.closest('.fc-daygrid-day');
+                        if(parent) parent.classList.add('fc-reserved-day');
+                    });
+                }
+            });
+            calendar.render();
+            
+            // Takvim render edildikten sonra rezerve günlerin renklerini güncelle
+            calendar.on('datesSet', function() {
+                document.querySelectorAll('.background-event').forEach(function(ev) {
+                    var parent = ev.closest('.fc-daygrid-day');
+                    if(parent) parent.classList.add('fc-reserved-day');
+                });
+            });
+
+            // Form gönderimi öncesi kontrol
+            document.getElementById('reservationForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                var startDate = new Date(document.getElementById('startDate').value);
+                var endDate = new Date(document.getElementById('endDate').value);
+                var today = new Date();
+                today.setHours(0, 0, 0, 0);
+
+                // Geçmiş tarih kontrolü
+                if (startDate < today) {
+                    showError("Geçmiş tarihlere rezervasyon yapılamaz.");
+                    return;
+                }
+
+                // Tarih sıralaması kontrolü
+                if (startDate >= endDate) {
+                    showError("Çıkış tarihi giriş tarihinden sonra olmalıdır.");
+                    return;
+                }
+
+                // Rezervasyon kontrolü
+                var hasReservation = false;
+                calendar.getEvents().forEach(function(event) {
+                    var eventStart = new Date(event.start);
+                    var eventEnd = new Date(event.end);
+                    if (startDate < eventEnd && endDate > eventStart) {
+                        hasReservation = true;
+                    }
+                });
+
+                if (hasReservation) {
+                    showError("Seçilen tarih aralığında başka bir rezervasyon bulunmaktadır.");
+                    return;
+                }
+
+                // Tüm kontroller başarılı ise formu gönder
+                this.submit();
+            });
+
+            // Hata mesajı gösterme fonksiyonu
+            function showError(message) {
+                var errorDiv = document.getElementById('reservationError');
+                errorDiv.textContent = message;
+                errorDiv.classList.remove('d-none');
+            }
+
+            // Hata mesajı gizleme fonksiyonu
+            function hideError() {
+                var errorDiv = document.getElementById('reservationError');
+                errorDiv.classList.add('d-none');
+            }
+
+            // Takvim ikonlu buton ile ay/yıl seçimi
+            var monthBtn = document.getElementById('calendarMonthPickerBtn');
+            var monthInput = document.getElementById('calendarMonthPickerInput');
+            monthBtn.addEventListener('click', function() {
+                monthInput.showPicker ? monthInput.showPicker() : monthInput.click();
+            });
+            monthInput.addEventListener('change', function() {
+                var val = this.value; // yyyy-MM
+                if(val) {
+                    var parts = val.split('-');
+                    var year = parseInt(parts[0], 10);
+                    var month = parseInt(parts[1], 10) - 1; // JS: 0=Ocak
+                    calendar.gotoDate(new Date(year, month, 1));
+                }
+            });
+        });
+    </script>
+}

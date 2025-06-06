@@ -1,0 +1,515 @@
+@model TinyHouses.ViewModels.HostPaymentsViewModel
+
+@{
+    ViewData["Title"] = "Gelir Detayları";
+}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<div class="payments-bg py-5">
+    <div class="container">
+        <h1 class="display-5 fw-bold text-center mb-5" style="color:#2c3e50; letter-spacing:1px;">Gelir Detayları</h1>
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <i class="fas fa-check-circle me-2"></i>@TempData["SuccessMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <i class="fas fa-exclamation-circle me-2"></i>@TempData["ErrorMessage"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        <!-- Finans Özet Kartları -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-3 col-sm-6">
+                <div class="card summary-card h-100 shadow-sm border-0">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="summary-icon bg-primary">
+                                <i class="fas fa-money-bill-wave"></i>
+                            </div>
+                            <div class="ms-3">
+                                <h6 class="summary-title">Toplam Gelir</h6>
+                                <h3 class="summary-value">@(ViewBag.TotalIncome?.ToString("C") ?? "₺0,00")</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="card summary-card h-100 shadow-sm border-0">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="summary-icon bg-success">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <div class="ms-3">
+                                <h6 class="summary-title">Aylık Gelir</h6>
+                                <h3 class="summary-value">@(ViewBag.MonthlyIncome?.ToString("C") ?? "₺0,00")</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="card summary-card h-100 shadow-sm border-0">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="summary-icon bg-info">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div class="ms-3">
+                                <h6 class="summary-title">Başarılı Ödeme</h6>
+                                <h3 class="summary-value">@(ViewBag.CompletedPaymentsCount ?? 0)</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="card summary-card h-100 shadow-sm border-0">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="summary-icon bg-warning">
+                                <i class="fas fa-clock"></i>
+                            </div>
+                            <div class="ms-3">
+                                <h6 class="summary-title">Bekleyen Ödeme</h6>
+                                <h3 class="summary-value">@(ViewBag.PendingPaymentsCount ?? 0)</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Grafik ve Tablolar -->
+        <div class="row g-4">
+            <!-- İl Bazlı Gelir Analizi -->
+            <div class="col-xl-5 col-lg-5">
+                <div class="card chart-card shadow-sm border-0">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-chart-pie me-2"></i>İllere Göre Gelir Dağılımı
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            <canvas id="locationPieChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- En Çok Gelir Getiren İlanlar -->
+            <div class="col-xl-7 col-lg-7">
+                <div class="card table-card shadow-sm border-0">
+                    <div class="card-header">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-trophy me-2"></i>En Çok Gelir Getiren İlanlar
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                <tr>
+                                    <th>İlan Adı</th>
+                                    <th class="text-end">Toplam Gelir</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                @if (ViewBag.TopHouses != null && ViewBag.TopHouses.Count > 0)
+                                {
+                                    foreach (var house in ViewBag.TopHouses)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    <i class="fas fa-home text-primary me-2"></i>
+                                                    @house.HouseName
+                                                </div>
+                                            </td>
+                                            <td class="text-end fw-bold">@house.Amount.ToString("C")</td>
+                                        </tr>
+                                    }
+                                }
+                                else
+                                {
+                                    <tr>
+                                        <td colspan="2" class="text-center py-4">
+                                            <div class="empty-state">
+                                                <i class="fas fa-chart-bar fa-2x mb-3 text-muted"></i>
+                                                <p class="mb-0">Henüz ödeme kaydı bulunmamaktadır.</p>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Durum Renk Kodları -->
+        <div class="card status-legend-card shadow-sm border-0 mt-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-info-circle me-2"></i>Ödeme Durumu Renk Kodları
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="d-flex flex-wrap gap-4">
+                    <div class="status-item">
+                        <span class="badge bg-success">Tamamlandı</span>
+                        <span class="status-text">Başarıyla tamamlanmış ödemeler</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="badge bg-warning text-dark">Beklemede</span>
+                        <span class="status-text">İşlem sürecinde olan ödemeler</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="badge bg-danger">Başarısız</span>
+                        <span class="status-text">Tamamlanamayan ödemeler</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ödeme Listesi -->
+        <div class="card payments-table-card shadow-sm border-0 mt-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-list me-2"></i>Tüm Ödeme Kayıtları
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                        <tr>
+                            <th>Rezerv. ID</th>
+                            <th>Tutar</th>
+                            <th>Ödeme Tarihi</th>
+                            <th>Ödeme Yöntemi</th>
+                            <th>Durum</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        @if (Model.Payments.Any())
+                        {
+                            foreach (var payment in Model.Payments)
+                            {
+                                string statusClass = payment.Status == "Completed" ? "bg-success" :
+                                    payment.Status == "Pending" ? "bg-warning text-dark" : "bg-danger";
+
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <i class="fas fa-hashtag text-primary me-2"></i>
+                                            @payment.ReservationID
+                                        </div>
+                                    </td>
+                                    <td class="fw-bold">@payment.Amount.ToString("C")</td>
+                                    <td>
+                                        @if (payment.PaymentDate.HasValue)
+                                        {
+                                            <div class="d-flex align-items-center">
+                                                <i class="fas fa-calendar-alt text-info me-2"></i>
+                                                @payment.PaymentDate.Value.ToString("dd.MM.yyyy HH:mm")
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">-</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(payment.PaymentMethod))
+                                        {
+                                            <div class="d-flex align-items-center">
+                                                <i class="fas fa-credit-card text-success me-2"></i>
+                                                @payment.PaymentMethod
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">-</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <span class="badge @statusClass">
+                                            @if (payment.Status == "Completed")
+                                            {
+                                                <i class="fas fa-check me-1"></i>
+                                                <span>Tamamlandı</span>
+                                            }
+                                            else if (payment.Status == "Pending")
+                                            {
+                                                <i class="fas fa-clock me-1"></i>
+                                                <span>Beklemede</span>
+                                            }
+                                            else
+                                            {
+                                                <i class="fas fa-times me-1"></i>
+                                                <span>Başarısız</span>
+                                            }
+                                        </span>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="5" class="text-center py-4">
+                                    <div class="empty-state">
+                                        <i class="fas fa-receipt fa-2x mb-3 text-muted"></i>
+                                        <p class="mb-0">Henüz ödeme kaydı bulunmamaktadır.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stored Procedure ile Gelen Gelir Raporu -->
+        <div class="card mt-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Ev Bazlı Gelir Raporu</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Ev Adı</th>
+                                <th>Toplam Rezervasyon</th>
+                                <th>Tamamlanan Rezervasyon</th>
+                                <th>Toplam Gelir</th>
+                                <th>Rezervasyon Başına Ortalama Gelir</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.IncomeReport.Any())
+                            {
+                                foreach (var report in Model.IncomeReport)
+                                {
+                                    <tr>
+                                        <td>@report.HouseName</td>
+                                        <td>@report.TotalReservations</td>
+                                        <td>@report.CompletedReservations</td>
+                                        <td>@report.TotalIncome.ToString("C")</td>
+                                        <td>@report.AverageIncomePerReservation.ToString("C")</td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="5" class="text-center py-4">
+                                        <div class="empty-state">
+                                            <i class="fas fa-chart-bar fa-2x mb-3 text-muted"></i>
+                                            <p class="mb-0">Henüz gelir raporu bulunmamaktadır.</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .payments-bg {
+            background: #f6fafd;
+            min-height: 100vh;
+        }
+        .summary-card {
+            border-radius: 24px;
+            background: #fff;
+            transition: all 0.3s ease;
+        }
+        .summary-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 32px rgba(52,152,219,0.13) !important;
+        }
+        .summary-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 1.5rem;
+        }
+        .summary-title {
+            color: #6c757d;
+            font-size: 0.9rem;
+            margin-bottom: 0.25rem;
+        }
+        .summary-value {
+            color: #2c3e50;
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin: 0;
+        }
+        .chart-card, .table-card, .status-legend-card, .payments-table-card {
+            border-radius: 24px;
+            background: #fff;
+        }
+        .card-header {
+            background: none;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+            padding: 1.25rem 1.5rem;
+        }
+        .card-title {
+            color: #2c3e50;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        .chart-container {
+            position: relative;
+            height: 300px;
+            padding: 1rem;
+        }
+        .table {
+            margin-bottom: 0;
+        }
+        .table th {
+            font-weight: 600;
+            color: #2c3e50;
+            border-bottom-width: 1px;
+        }
+        .table td {
+            vertical-align: middle;
+            color: #6c757d;
+        }
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .status-text {
+            color: #6c757d;
+            font-size: 0.9rem;
+        }
+        .badge {
+            padding: 0.5rem 1rem;
+            font-weight: 500;
+            border-radius: 8px;
+        }
+        .empty-state {
+            padding: 2rem;
+            text-align: center;
+            color: #6c757d;
+        }
+        .empty-state i {
+            color: #dee2e6;
+        }
+        @@media (max-width: 991px) {
+            .summary-card { margin-bottom: 1rem; }
+            .chart-container { height: 250px; }
+        }
+        @@media (max-width: 575px) {
+            .payments-bg { padding: 1rem; }
+            .card { border-radius: 16px; }
+            .summary-icon { width: 40px; height: 40px; font-size: 1.25rem; }
+            .summary-value { font-size: 1.25rem; }
+        }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        // İllere göre ödeme dağılımı pasta grafiği
+        var locationLabels = [];
+        var locationData = [];
+        var backgroundColors = ['#4e73df', '#1cc88a', '#36b9cc', '#f6c23e', '#e74a3b'];
+
+        @if (ViewBag.LocationPayments != null)
+        {
+            foreach (var item in ViewBag.LocationPayments)
+            {
+                @:locationLabels.push(decodeHTMLEntities("@item.Key"));
+                @:locationData.push(@item.Value);
+            }
+        }
+
+        // HTML karakterlerini decode eden yardımcı fonksiyon
+        function decodeHTMLEntities(text) {
+            var textarea = document.createElement('textarea');
+            textarea.innerHTML = text;
+            return textarea.value;
+        }
+
+        var ctxLocation = document.getElementById('locationPieChart').getContext('2d');
+        var locationChart = new Chart(ctxLocation, {
+            type: 'pie',
+            data: {
+                labels: locationLabels,
+                datasets: [{
+                    data: locationData,
+                    backgroundColor: backgroundColors,
+                    hoverBackgroundColor: backgroundColors.map(c => c + 'dd'),
+                    borderColor: '#fff',
+                    borderWidth: 2,
+                    hoverBorderColor: '#fff',
+                    hoverBorderWidth: 2
+                }]
+            },
+            options: {
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'right',
+                        labels: {
+                            font: {
+                                family: "'Poppins', sans-serif",
+                                size: 12
+                            },
+                            padding: 20
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(255, 255, 255, 0.9)',
+                        titleColor: '#2c3e50',
+                        bodyColor: '#6c757d',
+                        borderColor: '#e9ecef',
+                        borderWidth: 1,
+                        padding: 12,
+                        boxPadding: 6,
+                        usePointStyle: true,
+                        callbacks: {
+                            label: function(context) {
+                                var label = context.label || '';
+                                var value = context.parsed || 0;
+                                return label + ': ' + value.toLocaleString('tr-TR', {
+                                    style: 'currency',
+                                    currency: 'TRY'
+                                });
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+}

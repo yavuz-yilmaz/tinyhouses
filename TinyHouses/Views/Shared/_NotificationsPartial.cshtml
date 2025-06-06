@@ -1,0 +1,113 @@
+@model IEnumerable<TinyHouses.Models.Notification>
+
+<div class="dropdown">
+    <button class="btn btn-link position-relative" type="button" id="notificationDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+        <i class="fas fa-bell"></i>
+        @if (Model.Any())
+        {
+            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                @Model.Count()
+            </span>
+        }
+    </button>
+    <div class="dropdown-menu dropdown-menu-end notification-dropdown" aria-labelledby="notificationDropdown">
+        <h6 class="dropdown-header">Bildirimler</h6>
+        @if (Model.Any())
+        {
+            foreach (var notification in Model)
+            {
+                <div class="dropdown-item notification-item" data-notification-id="@notification.NotificationID">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-grow-1">
+                            <h6 class="mb-1">@notification.Title</h6>
+                            <p class="mb-1 small text-muted">@notification.Message</p>
+                            <small class="text-muted">@notification.CreatedAt.ToString("dd.MM.yyyy HH:mm")</small>
+                        </div>
+                        <button class="btn btn-sm btn-link mark-as-read" data-notification-id="@notification.NotificationID">
+                            <i class="fas fa-check"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="dropdown-divider"></div>
+            }
+        }
+        else
+        {
+            <div class="dropdown-item text-center">
+                <p class="mb-0 text-muted">Bildirim bulunmuyor</p>
+            </div>
+        }
+    </div>
+</div>
+
+<style>
+    .notification-dropdown {
+        width: 300px;
+        max-height: 400px;
+        overflow-y: auto;
+    }
+
+    .notification-item {
+        white-space: normal;
+        padding: 10px 15px;
+    }
+
+    .notification-item:hover {
+        background-color: #f8f9fa;
+    }
+
+    .mark-as-read {
+        color: #6c757d;
+        padding: 0;
+    }
+
+    .mark-as-read:hover {
+        color: #0d6efd;
+    }
+
+    .notification-item.read {
+        opacity: 0.7;
+    }
+</style>
+
+<script>
+    $(document).ready(function() {
+        $('.mark-as-read').click(function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            const notificationId = $(this).data('notification-id');
+            const notificationItem = $(this).closest('.notification-item');
+            
+            $.post('/Home/MarkNotificationAsRead', { notificationId: notificationId })
+                .done(function(response) {
+                    if (response.success) {
+                        // Bildirimi kaldır
+                        notificationItem.next('.dropdown-divider').remove();
+                        notificationItem.remove();
+                        
+                        // Bildirim sayısını güncelle
+                        const remainingNotifications = $('.notification-item').length;
+                        const badge = $('#notificationDropdown .badge');
+                        
+                        if (remainingNotifications > 0) {
+                            badge.text(remainingNotifications).show();
+                        } else {
+                            badge.hide();
+                            // Eğer hiç bildirim kalmadıysa "Bildirim bulunmuyor" mesajını göster
+                            $('.notification-dropdown').append(`
+                                <div class="dropdown-item text-center">
+                                    <p class="mb-0 text-muted">Bildirim bulunmuyor</p>
+                                </div>
+                            `);
+                        }
+                    } else {
+                        console.error('Bildirim okundu olarak işaretlenemedi:', response.message);
+                    }
+                })
+                .fail(function(error) {
+                    console.error('Bildirim okundu olarak işaretlenemedi:', error);
+                });
+        });
+    });
+</script> 
