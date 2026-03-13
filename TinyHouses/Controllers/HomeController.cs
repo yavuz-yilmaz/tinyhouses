@@ -122,6 +122,9 @@ namespace TinyHouses.Controllers
             if (reservation == null)
                 return NotFound();
 
+            if (reservation.UserID != user.UserID)
+                return NotFound();
+
             var houseId = reservation.TinyHouseID;
             var house = await _tinyHouseService.GetHouseByIdAsync(houseId);
             if (house == null)
@@ -171,6 +174,9 @@ namespace TinyHouses.Controllers
             var user = await _userService.GetUserByEmailAsync(userEmail);
             if (user == null)
                 return RedirectToAction("Login", "Account");
+
+            if (reservation.UserID != user.UserID)
+                return NotFound();
 
             try
             {
